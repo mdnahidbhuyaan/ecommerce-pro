@@ -58,7 +58,7 @@ function CommonForm({
             value={value}
           >
             <SelectTrigger className={`${inputClass} [&>span]:text-slate-400`}>
-              <SelectValue placeholder={getControlItem.placeholder} />
+              <SelectValue placeholder={getControlItem.label} />
             </SelectTrigger>
 
             <SelectContent>
