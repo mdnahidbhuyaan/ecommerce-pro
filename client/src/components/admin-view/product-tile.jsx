@@ -6,10 +6,13 @@ function AdminProductTile({
   setFormData,
   setOpenCreateProductsDialog,
   setCurrentEditedId,
+  handleDelete,
 }) {
+  console.log(product, "Product Data");
+  console.log(product?._id, "Product ID");
   return (
     <Card className="w-full max-w-sm mx-auto overflow-hidden pt-0 shadow-md">
-      <div className="w-full h-[350px] overflow-hidden rounded-t-lg">
+      <div className="w-full h-[450px] overflow-hidden rounded-t-lg ">
         <img
           src={product?.image}
           alt={product?.title}
@@ -41,11 +44,16 @@ function AdminProductTile({
             setOpenCreateProductsDialog(true);
             setCurrentEditedId(product?._id);
             setFormData(product);
+
           }}
         >
           Edit
         </Button>
-        <Button>Delete</Button>
+        <Button onClick={() => 
+        
+           handleDelete(product?._id)}
+           
+           >Delete</Button>
       </CardFooter>
     </Card>
   );

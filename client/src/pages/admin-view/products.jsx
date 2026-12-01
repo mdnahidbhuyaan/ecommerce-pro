@@ -9,7 +9,12 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { addProductFormElements } from "@/config";
-import { addNewProduct, editProduct, fetchAllProducts } from "@/store/admin/product-slice";
+import {
+  addNewProduct,
+  deleteProduct,
+  editProduct,
+  fetchAllProducts,
+} from "@/store/admin/product-slice";
 import { Fragment, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "@/components/ui/toast";
@@ -41,39 +46,55 @@ function AdminProduct() {
 
   function onSubmit(event) {
     event.preventDefault();
-    currentEditedId !== null ? 
-    dispatch(editProduct({
-      id:currentEditedId,formData
-    })).then((data)=>{
-      console.log(data,"edit")
-      if(data?.payload?.success){
-  dispatch(fetchAllProducts());
-  setFormData(initialFormData)
-   setOpenCreateProductsDialog(false);
-   setCurrentEditedId(null);
-      }
-    }):
-    dispatch(
-      addNewProduct({
-        ...formData,
-        image: uploadedImageUrl,
-      }),
-    ).then((data) => {
-      if (data?.payload?.success) {
-        setOpenCreateProductsDialog(false);
-        dispatch(fetchAllProducts());
-        setImageFile(null);
-        setFormData(initialFormData);
-        toast.add({
-          title: "product added successfully",
+    currentEditedId !== null
+      ? dispatch(
+          editProduct({
+            id: currentEditedId,
+            formData,
+          }),
+        ).then((data) => {
+          console.log(data, "edit");
+          if (data?.payload?.success) {
+            dispatch(fetchAllProducts());
+            setFormData(initialFormData);
+            setOpenCreateProductsDialog(false);
+            setCurrentEditedId(null);
+          }
+        })
+      : dispatch(
+          addNewProduct({
+            ...formData,
+            image: uploadedImageUrl,
+          }),
+        ).then((data) => {
+          if (data?.payload?.success) {
+            setOpenCreateProductsDialog(false);
+            dispatch(fetchAllProducts());
+            setImageFile(null);
+            setFormData(initialFormData);
+            toast.add({
+              title: "product added successfully",
+            });
+          }
         });
+  }
+  function handleDelete(getCurrentProductId) {
+    dispatch(deleteProduct(getCurrentProductId)).then((data) => {
+      if (data?.payload?.success) {
+        dispatch(fetchAllProducts());
       }
     });
+  }
+  function isFormValid() {
+    return Object.keys(formData)
+      .filter((currentKey) => currentKey !== "averageReview")
+      .map((key) => formData[key] !== "")
+      .every((item) => item);
   }
   useEffect(() => {
     dispatch(fetchAllProducts());
   }, [dispatch]);
-  console.log(formData, "productList");
+  console.log(formData, "formData");
   return (
     <Fragment>
       <div className="mb-5 w-full flex justify-end">
@@ -81,13 +102,10 @@ function AdminProduct() {
           onClick={() => setOpenCreateProductsDialog(true)}
           className="py-5 rounded-sm shadow-md"
         >
-          {
-            currentEditedId !== null ? 
-            "Edit Product" : "Add New Product"
-          }
+          {currentEditedId !== null ? "Edit Product" : "Add New Product"}
         </Button>
       </div>
-      <div className="grid gap-1 md:grid-cols-3 lg:grid-cols-4">
+      <div className="grid gap-7 md:grid-cols-3 lg:grid-cols-4">
         {productList && productList.length > 0
           ? productList.map((productItem) => (
               <AdminProductTile
@@ -95,6 +113,8 @@ function AdminProduct() {
                 setOpenCreateProductsDialog={setOpenCreateProductsDialog}
                 setCurrentEditedId={setCurrentEditedId}
                 product={productItem}
+                handleDelete={handleDelete}
+                
               />
             ))
           : null}
@@ -103,8 +123,8 @@ function AdminProduct() {
         open={openCreateProductsDialog}
         onOpenChange={() => {
           setOpenCreateProductsDialog(false);
-          setCurrentEditedId(null)
-          setFormData(initialFormData)
+          setCurrentEditedId(null);
+          setFormData(initialFormData);
         }}
       >
         <SheetContent side="right" className="overflow-auto">
@@ -128,6 +148,7 @@ function AdminProduct() {
               setFormData={setFormData}
               buttonText={currentEditedId !== null ? "Edit" : "Add"}
               formControls={addProductFormElements}
+              isBtnDisabled={!isFormValid()}
             />
           </div>
         </SheetContent>

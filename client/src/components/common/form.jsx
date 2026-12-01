@@ -18,6 +18,7 @@ function CommonForm({
   onSubmit,
   buttonText,
   isBtnDisabled,
+
 }) {
   function renderInputsByComponentType(getControlItem) {
     let element = null;
@@ -135,7 +136,7 @@ function CommonForm({
       <Button
         disabled={isBtnDisabled}
         type="submit"
-        className="mt-7 h-12 w-full rounded-xl bg-indigo-600 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition-all duration-300 hover:bg-indigo-700 hover:shadow-indigo-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-7 h-12 w-full rounded-sm bg-red-600 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition-all duration-300 hover:bg-red-700 hover:shadow-red-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {buttonText || "Submit"}
       </Button>
