@@ -28,6 +28,8 @@ const handleImageUpload = async (req, res) => {
 
 //add a new product
 const addProduct = async (req, res) => {
+   console.log("Request Body:", req.body);
+   console.log("Image URL:", req.body.image);
   try {
     const {
       image,
@@ -88,6 +90,7 @@ const fetchAllProducts = async (req, res) => {
 
 const editProduct = async (req, res) => {
   try {
+   
     const { id } = req.params;
 
     const {

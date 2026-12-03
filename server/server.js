@@ -5,6 +5,7 @@ const cookieParser = require("cookie-parser");
 const cors = require("cors");
 const authRouter = require("./routes/auth/auth-route");
 const adminProductRouter = require("./routes/admin/products-routes")
+const shopProductRouter = require("./routes/shop/product-routes")
 
 
 const connectDB = require("./config/db");
@@ -32,8 +33,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use("/api/auth",authRouter)
 app.use("/api/admin/product",adminProductRouter)
-app.use("/api/admin/products", adminProductRouter);
-
+app.use("/api/shop/product", shopProductRouter);
 
 // Server Start
 const startServer = async () => {
