@@ -1,4 +1,5 @@
-/* eslint-disable no-unused-vars */
+/* eslint-disable react-hooks/set-state-in-effect */
+/* eslint-disable no-useless-assignment */
 import ProductFilter from "@/components/shopping-view/filter";
 import {
   DropdownMenu,
@@ -14,23 +15,56 @@ import { useDispatch, useSelector } from "react-redux";
 import { useEffect } from "react";
 import { fetchAllFilteredProducts } from "@/store/shop/products-slice";
 import ShoppingProductTile from "@/components/shopping-view/product-tile";
+import { useState } from "react";
 
 function ShoppingListing() {
   const dispatch = useDispatch();
   const { productList } = useSelector((state) => state.shopProduct);
+  const [filters,setFilters] = useState({})
+  const [sort, setSort] = useState(null);
+
+
+
+    function handleSort(value) {
+      setSort(value);
+    }
+
+ function handleFilter(getSectionId, getCurrentOption){
+    let cpyFilters = { ...filters };
+    const indexOfCurrentSection = Object.keys(cpyFilters).indexOf(getSectionId);
+  if(indexOfCurrentSection === -1){
+    cpyFilters={...cpyFilters,[getSectionId]:[getCurrentOption]
+      
+    }
+  }else{
+     const indexOfCurrentOption =
+       cpyFilters[getSectionId].indexOf(getCurrentOption);
+       if(indexOfCurrentOption === -1)  cpyFilters[getSectionId].push(getCurrentOption);
+       else cpyFilters[getSectionId].splice(indexOfCurrentOption, 1);
+
+  
+      }
+      setFilters(cpyFilters);
+      sessionStorage.setItem("filters", JSON.stringify(cpyFilters));
+    }
+
+    useEffect(()=>{
+      setSort("price-lowtohigh");
+      setFilters(JSON.parse(sessionStorage.getItem("filters")) || {});
+    },[])
 
   useEffect(() => {
     dispatch(fetchAllFilteredProducts());
   }, [dispatch]);
-  console.log("productList", productList);
+  console.log("Filters:", filters);
   return (
     <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6 p-4 md:p-6">
-      <ProductFilter />
+      <ProductFilter filters={filters} handleFilter={handleFilter} />
       <div className="bg-background w-full rounded-lg shadow-md">
         <div className="p-4 border-b flex items-center justify-between">
           <h2 className="text-lg font-extrabold">All Products</h2>
           <div className="flex items-center gap-3">
-            <span className="text-sm">10 Products</span>
+            <span className="text-sm">{productList?.length} Products</span>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -43,7 +77,7 @@ function ShoppingListing() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[200px]">
-                <DropdownMenuRadioGroup>
+                <DropdownMenuRadioGroup value={sort} onValueChange={handleSort}>
                   {sortOptions.map((sortItem) => (
                     <DropdownMenuRadioItem
                       value={sortItem.id}

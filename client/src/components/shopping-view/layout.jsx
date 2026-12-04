@@ -2,13 +2,15 @@ import { Outlet } from "react-router-dom";
 import ShoppingHeader from "./header";
 
 function ShoppingLayout() {
-  return <div className="flex flex-col bg-white overflew-hidden">
-    {/* common header  */}
-    <ShoppingHeader/>
-    <main className="flex flex-col w-full">
-   <Outlet/>
+return (
+  <div className="flex flex-col bg-white">
+    <ShoppingHeader />
+
+    <main className="flex flex-col w-full pt-16">
+      <Outlet />
     </main>
-  </div>;
+  </div>
+);
 }
 
 export default ShoppingLayout;
