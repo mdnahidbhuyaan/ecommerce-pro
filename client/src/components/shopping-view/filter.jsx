@@ -17,9 +17,27 @@ function ProductFilter({ filters, handleFilter }) {
               <div className="grid gap-2 mt-2">
                 {filterOptions[keyItem].map((option) => (
                   <Label className="flex font-medium items-center gap-2 ">
-                    <Checkbox checked={filters && Object.keys(filters).length > 0 &&
-                      filters[keyItem] && filters[keyItem].indexOf(option.id) > -1
-                    } onCheckedChange={() => handleFilter(keyItem, option.id)} />
+                    <Checkbox
+                      className="
+    h-5 w-5
+    rounded-md
+    border-slate-300
+    shadow-sm
+    data-[state=checked]:border-blue-600
+    data-[state=checked]:bg-blue-600
+    data-[state=checked]:text-white
+    focus-visible:ring-2
+    focus-visible:ring-blue-500
+    focus-visible:ring-offset-2
+  "
+                      checked={
+                        filters &&
+                        Object.keys(filters).length > 0 &&
+                        filters[keyItem] &&
+                        filters[keyItem].indexOf(option.id) > -1
+                      }
+                      onCheckedChange={() => handleFilter(keyItem, option.id)}
+                    />
                     {option.label}
                   </Label>
                 ))}
