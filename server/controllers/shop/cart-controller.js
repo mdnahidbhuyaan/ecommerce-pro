@@ -1,11 +1,17 @@
 const Cart = require("../../models/Cart");
 const Product = require("../../models/Product");
+const mongoose = require("mongoose");
 
 const addToCart = async (req, res) => {
   try {
-    const { userId, productId, quantity } = req.body;
+    const { productId, quantity } = req.body;
+    const userId = req.user.id;
 
-    if (!userId || !productId || quantity <= 0) {
+    if (
+      !mongoose.Types.ObjectId.isValid(productId) ||
+      !Number.isInteger(quantity) ||
+      quantity <= 0
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid data provided!",
@@ -51,10 +57,9 @@ const addToCart = async (req, res) => {
   }
 };
 
-
 const fetchCartItems = async (req, res) => {
   try {
-    const { userId } = req.params;
+   const userId = req.user.id;
 
     if (!userId) {
       return res.status(400).json({
@@ -109,6 +114,161 @@ const fetchCartItems = async (req, res) => {
   }
 };
 
+const updateCartItemQty = async (req, res) => {
+  try {
+    const { productId, quantity } = req.body;
+
+    // 1. Validate Product ID and Quantity
+    if (
+      !mongoose.Types.ObjectId.isValid(productId) ||
+      !Number.isInteger(quantity) ||
+      quantity <= 0
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid product or quantity!",
+      });
+    }
+
+    // 2. Get authenticated User ID
+    const userId = req.user.id;
+
+    // 3. Find User Cart
+    const cart = await Cart.findOne({ userId });
+
+    if (!cart) {
+      return res.status(404).json({
+        success: false,
+        message: "Cart not found!",
+      });
+    }
+
+    // 4. Find Product in Cart
+    const findCurrentProductIndex = cart.items.findIndex(
+      (item) => item.productId.toString() === productId,
+    );
+
+    if (findCurrentProductIndex === -1) {
+      return res.status(404).json({
+        success: false,
+        message: "Cart item not present!",
+      });
+    }
+
+    // 5. Update Quantity
+    cart.items[findCurrentProductIndex].quantity = quantity;
+
+    await cart.save();
+
+    // 6. Populate Product Information
+    await cart.populate({
+      path: "items.productId",
+      select: "image title price salePrice",
+    });
+
+    // 7. Prepare Response
+    const populateCartItems = cart.items
+      .filter((item) => item.productId)
+      .map((item) => ({
+        productId: item.productId._id,
+        image: item.productId.image,
+        title: item.productId.title,
+        price: item.productId.price,
+        salePrice: item.productId.salePrice,
+        quantity: item.quantity,
+      }));
+
+    // 8. Send Response
+    return res.status(200).json({
+      success: true,
+      data: {
+        ...cart._doc,
+        items: populateCartItems,
+      },
+    });
+  } catch (error) {
+    console.log(error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Error updating cart quantity!",
+    });
+  }
+};
+
+const deleteCartItem = async (req, res) => {
+  try {
+    const { productId } = req.params;
+    const userId = req.user.id;
+
+    // 1. Validate Product ID
+    if (!mongoose.Types.ObjectId.isValid(productId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid product ID!",
+      });
+    }
+
+    // 2. Find Cart
+    const cart = await Cart.findOne({ userId });
+
+    if (!cart) {
+      return res.status(404).json({
+        success: false,
+        message: "Cart not found!",
+      });
+    }
+
+    // 3. Remove Product
+    const originalLength = cart.items.length;
+
+    cart.items = cart.items.filter(
+      (item) => item.productId && item.productId.toString() !== productId,
+    );
+
+    if (cart.items.length === originalLength) {
+      return res.status(404).json({
+        success: false,
+        message: "Cart item not found!",
+      });
+    }
+
+    // 4. Save Changes
+    await cart.save();
+
+    // 5. Populate Product Information
+    await cart.populate({
+      path: "items.productId",
+      select: "image title price salePrice",
+    });
+
+    // 6. Prepare Response
+    const populateCartItems = cart.items.map((item) => ({
+      productId: item.productId ? item.productId._id : null,
+      image: item.productId ? item.productId.image : null,
+      title: item.productId ? item.productId.title : "Product not found",
+      price: item.productId ? item.productId.price : null,
+      salePrice: item.productId ? item.productId.salePrice : null,
+      quantity: item.quantity,
+    }));
+
+    // 7. Send Response
+    return res.status(200).json({
+      success: true,
+      data: {
+        ...cart._doc,
+        items: populateCartItems,
+      },
+    });
+  } catch (error) {
+    console.log(error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Error deleting cart item!",
+    });
+  }
+};
 
 module.exports = {
   addToCart,
