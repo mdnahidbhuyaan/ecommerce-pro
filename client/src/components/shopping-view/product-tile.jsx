@@ -4,7 +4,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { brandOptionsMap, categoryOptionsMap } from "@/config";
 // import { categoryOptionsMap } from "@/config";
-function ShoppingProductTile({ product, handleGetProductDetails }) {
+function ShoppingProductTile({
+  product,
+  handleGetProductDetails,
+  handleAddToCart,
+}) {
   return (
     <Card className="w-full max-w-sm mx-auto p-0 overflow-hidden shadow-md">
       <div onClick={() => handleGetProductDetails(product?._id)}>
@@ -45,10 +49,15 @@ function ShoppingProductTile({ product, handleGetProductDetails }) {
             ) : null}
           </div>
         </CardContent>
-        <CardFooter>
-          <Button className="w-full">Add to Cart</Button>
-        </CardFooter>
       </div>
+        <CardFooter>
+          <Button
+            className="w-full py-5"
+            onClick={() => handleAddToCart(product?._id)}
+          >
+            Add to Cart
+          </Button>
+        </CardFooter>
     </Card>
   );
 }

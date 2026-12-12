@@ -66,6 +66,9 @@ function ShoppingListing() {
    console.log(getCurrentProductId)
    dispatch(fetchProductDetails(getCurrentProductId))
   }
+  function handleAddToCart (getCurrentProdcutId){
+  console.log(getCurrentProdcutId)
+  }
 
   useEffect(() => {
     setSort("price-lowtohigh");
@@ -88,7 +91,7 @@ if(productDetails !== null ) setOpenDetailsDialog(true)
 },[productDetails])
 
 
-  console.log(productDetails,"productDetails");
+
 
 
 
@@ -133,6 +136,7 @@ if(productDetails !== null ) setOpenDetailsDialog(true)
                 <ShoppingProductTile
                   handleGetProductDetails={handleGetProductDetails}
                   product={productItem}
+                  handleAddToCart={handleAddToCart}
                 />
               ))
             : null}
