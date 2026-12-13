@@ -19,6 +19,7 @@ import ShoppingProductTile from "@/components/shopping-view/product-tile";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ProductDetailsDialog from "@/components/shopping-view/product-details";
+import { addToCart, fetchCartItems } from "@/store/shop/cart-slice";
 
 function createSearchParamsHelper(filterParams) {
   const queryParams = [];
@@ -37,6 +38,7 @@ function createSearchParamsHelper(filterParams) {
 function ShoppingListing() {
   const dispatch = useDispatch();
   const { productList,productDetails } = useSelector((state) => state.shopProduct);
+  const {user} = useSelector(state=>state.auth)
   const [filters, setFilters] = useState({});
   const [sort, setSort] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -67,7 +69,11 @@ function ShoppingListing() {
    dispatch(fetchProductDetails(getCurrentProductId))
   }
   function handleAddToCart (getCurrentProdcutId){
-  console.log(getCurrentProdcutId)
+  dispatch(addToCart({ productId:getCurrentProdcutId, quantity : 1 })).then(data=>{
+    if(data?.payload?.success){
+      dispatch(fetchCartItems(user?.id))
+    }
+  })
   }
 
   useEffect(() => {
@@ -89,7 +95,6 @@ function ShoppingListing() {
 useEffect(()=>{
 if(productDetails !== null ) setOpenDetailsDialog(true)
 },[productDetails])
-
 
 
 

@@ -1,5 +1,9 @@
 function UserCartItemsContent() {
-  return <div>UserCartWrapper</div>;
+  return (
+   
+      <div className="m-5">UserCartWrapperrr</div>
+   
+  );
 }
 
 export default UserCartItemsContent;

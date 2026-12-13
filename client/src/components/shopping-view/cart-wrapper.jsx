@@ -2,15 +2,20 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "../ui/button";
 import { SheetContent, SheetHeader, SheetTitle } from "../ui/sheet";
+import UserCartItemsContent from "./cart-items-content";
 
-function UserCartWrapper({ setOpenCartSheet }) {
+function UserCartWrapper({ cartItems }) {
   const navigate = useNavigate();
   return (
     <SheetContent className="sm:max-w-md">
       <SheetHeader>
         <SheetTitle>Your Cart</SheetTitle>
       </SheetHeader>
-      <div className="space-y-4 "></div>
+      <div className=" space-y-4">
+        {cartItems && cartItems.length > 0
+          ? cartItems.map((item) => <UserCartItemsContent cartItem={item} />)
+          : null}
+      </div>
       <div className="p-5">
         <div className="space-y-4">
           <div className="flex justify-between">
@@ -19,12 +24,7 @@ function UserCartWrapper({ setOpenCartSheet }) {
           </div>
         </div>
 
-        <Button
-        
-        className="w-full mt-4"
-        >
-          Checkout
-        </Button>
+        <Button className="w-full mt-4">Checkout</Button>
       </div>
     </SheetContent>
   );
