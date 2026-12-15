@@ -22,18 +22,30 @@ import UserCartItemsContent from "./cart-items-content";
 import UserCartWrapper from "./cart-wrapper";
 import { useEffect, useState } from "react";
 import { fetchCartItems } from "@/store/shop/cart-slice";
+import { Label } from "../ui/label";
 
 function MenuItems() {
+  const navigate = useNavigate()
+  function handleNavigate (getCurrentMenuItems){
+sessionStorage.removeItem("filters")
+const currentFilters = getCurrentMenuItems.id !== "home" ? 
+{
+  category : [getCurrentMenuItems.id]
+} : null
+sessionStorage.setItem("filters", JSON.stringify(currentFilters))
+navigate(getCurrentMenuItems.path)
+  }
   return (
     <nav className="flex flex-col mb-3 lg:mb-0 lg:items-center gap-5 lg:flex-row mt-5">
       {shoppingViewHeaderMenuItems.map((MenuItems) => (
-        <Link
+        <Label
+        onClick={()=>handleNavigate(MenuItems)}
           key={MenuItems.id}
-          to={MenuItems.path}
+        
           className="text-sm font-semibold cursor-pointer "
         >
           {MenuItems.label}
-        </Link>
+        </Label>
       ))}
     </nav>
   );

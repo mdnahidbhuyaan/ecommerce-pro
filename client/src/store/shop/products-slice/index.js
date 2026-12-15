@@ -1,4 +1,5 @@
 /* eslint-disable no-unused-vars */
+import ShoppingProductTile from "@/components/shopping-view/product-tile";
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 
@@ -38,6 +39,11 @@ export const fetchProductDetails = createAsyncThunk(
 const shopProductSlice = createSlice({
   name: "shoppingProducts",
   initialState,
+  reducers:{
+setProductDetails:(state)=>{
+  state.productDetails = null
+}
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchAllFilteredProducts.pending, (state, action) => {
@@ -64,5 +70,5 @@ const shopProductSlice = createSlice({
       });
   },
 });
-
+export const { setProductDetails } = shopProductSlice.actions
 export default shopProductSlice.reducer;

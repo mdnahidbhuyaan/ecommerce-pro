@@ -20,6 +20,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ProductDetailsDialog from "@/components/shopping-view/product-details";
 import { addToCart, fetchCartItems } from "@/store/shop/cart-slice";
+import { toast } from "@/components/ui/toast";
 
 function createSearchParamsHelper(filterParams) {
   const queryParams = [];
@@ -72,6 +73,9 @@ function ShoppingListing() {
   dispatch(addToCart({ productId:getCurrentProdcutId, quantity : 1 })).then(data=>{
     if(data?.payload?.success){
       dispatch(fetchCartItems(user?.id))
+      toast.add({
+        title:"product is added to cart"
+      })
     }
   })
   }
