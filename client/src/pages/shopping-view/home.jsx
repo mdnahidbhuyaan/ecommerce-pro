@@ -48,6 +48,7 @@ const brandsWithIcon = [
 
 function ShoppingHome() {
   const [currentSlide, setCurrentSlide] = useState(0);
+
   const { productList, productDetails } = useSelector(
     (state) => state.shopProduct,
   );
@@ -101,14 +102,25 @@ function ShoppingHome() {
   console.log(productList, "productList");
   return (
     <div className="flex flex-col min-h-screen">
-      <div className="relative w-full h-[600px] overflow-hidden">
-        {slides.map((slide, index) => (
-          <img
-            src={slide}
-            key={index}
-            className={` ${index === currentSlide ? "opacity-100" : "opacity-0"} absolute inset-0 w-full h-full object-cover object-[center_30%] transition-transform duration-500 ease-in-out`}
-          />
-        ))}
+      <div className="relative h-[450px] w-full overflow-hidden sm:h-[550px] lg:h-[600px]">
+        {/* Banner Images */}
+        <div className="relative aspect-[18/8] w-full overflow-hidden">
+          {slides.map((slide, index) => (
+            <img
+              src={slide}
+              key={index}
+              alt={`Banner ${index + 1}`}
+              className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ${
+                index === currentSlide ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ))}
+        </div>
+
+        {/* Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-black/10 to-transparent" />
+
+        {/* Left Navigation */}
         <Button
           variant="outline"
           size="icon"
@@ -117,37 +129,74 @@ function ShoppingHome() {
               (prevSlide) => (prevSlide - 1 + slides.length) % slides.length,
             )
           }
-          className="absolute top-1/2 left-4 transform -translate-y-1/2 bg-white/80"
+          className="absolute left-4 top-1/2 z-10 h-11 w-11 -translate-y-1/2 rounded-full border-white/40 bg-white/20 text-white shadow-lg backdrop-blur-md transition-all hover:scale-110 hover:bg-white hover:text-black sm:left-7"
         >
-          <ChevronLeftIcon className="w-4 h-4" />
+          <ChevronLeftIcon className="h-5 w-5" />
         </Button>
+
+        {/* Right Navigation */}
         <Button
           variant="outline"
           size="icon"
           onClick={() =>
             setCurrentSlide((prevSlide) => (prevSlide + 1) % slides.length)
           }
-          className="absolute top-1/2 right-4 transform -translate-y-1/2 bg-white/80"
+          className="absolute right-4 top-1/2 z-10 h-11 w-11 -translate-y-1/2 rounded-full border-white/40 bg-white/20 text-white shadow-lg backdrop-blur-md transition-all hover:scale-110 hover:bg-white hover:text-black sm:right-7"
         >
-          <ChevronRightIcon className="w-4 h-4" />
+          <ChevronRightIcon className="h-5 w-5" />
         </Button>
+
+        {/* Slide Indicators */}
+        <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+          {slides.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentSlide(index)}
+              className={`h-2 rounded-full transition-all duration-300 ${
+                currentSlide === index
+                  ? "w-9 bg-white"
+                  : "w-2 bg-white/50 hover:bg-white"
+              }`}
+            />
+          ))}
+        </div>
       </div>
-      <section className="py-12 bg-gray-50">
+
+      <section className="bg-gradient-to-b from-gray-50 to-white pt-12 pb-10 md:pt-14 md:pb-12">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8">
-            Shop by category
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          {/* Section Heading */}
+          <div className="text-center mb-12">
+            <span className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
+              Explore Our Collection
+            </span>
+
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mt-3">
+              Shop by Category
+            </h2>
+
+            <p className="text-gray-500 mt-3 max-w-md mx-auto">
+              Discover our wide range of products and find your perfect style.
+            </p>
+          </div>
+
+          {/* Category Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
             {categoriesWithIcon.map((categoryItem) => (
               <Card
+                key={categoryItem.label}
                 onClick={() =>
                   handleNavigateToListingPage(categoryItem, "category")
                 }
-                className="cursor-pointer hover:shadow-lg transition-shadow"
+                className="group cursor-pointer rounded-2xl border border-violet-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-lg hover:shadow-violet-100"
               >
-                <CardContent className="flex flex-col items-center justify-center p-6">
-                  <categoryItem.icon className="w-12 h-12 mb-4 text-primary" />
-                  <span className="font-bold">{categoryItem.label}</span>
+                <CardContent className="flex min-h-[160px] flex-col items-center justify-center p-5">
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-100 to-blue-100 transition-all duration-300 group-hover:scale-110 group-hover:from-violet-600 group-hover:to-blue-600">
+                    <categoryItem.icon className="h-8 w-8 text-violet-700 transition-colors duration-300 group-hover:text-white" />
+                  </div>
+
+                  <span className="text-center font-semibold text-gray-800 transition-colors group-hover:text-violet-700">
+                    {categoryItem.label}
+                  </span>
                 </CardContent>
               </Card>
             ))}
@@ -155,24 +204,53 @@ function ShoppingHome() {
         </div>
       </section>
 
-      <section className="py-12 bg-gray-50">
+      <section className="bg-gradient-to-b from-white to-gray-50 pt-10 pb-16 md:pt-12 md:pb-20">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8">Shop by Brand</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {/* Section Heading */}
+          <div className="mb-12 text-center">
+            <span className="text-sm font-semibold uppercase tracking-[0.2em] text-violet-600">
+              Top Brands
+            </span>
+
+            <h2 className="mt-3 text-3xl font-bold text-gray-900 md:text-4xl">
+              Shop by Brand
+            </h2>
+
+            <p className="mx-auto mt-3 max-w-md text-gray-500">
+              Explore your favorite brands and discover quality products from
+              the names you love.
+            </p>
+          </div>
+
+          {/* Brand Cards */}
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
             {brandsWithIcon.map((brandItem) => (
               <Card
+                key={brandItem.label}
                 onClick={() => handleNavigateToListingPage(brandItem, "brand")}
-                className="cursor-pointer hover:shadow-lg transition-shadow"
+                className="group cursor-pointer overflow-hidden rounded-2xl border border-violet-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-100"
               >
-                <CardContent className="flex flex-col items-center justify-center p-6">
-                  <brandItem.icon className="w-12 h-12 mb-4 text-primary" />
-                  <span className="font-bold">{brandItem.label}</span>
+                <CardContent className="flex min-h-[150px] flex-col items-center justify-center p-5">
+                  {/* Brand Icon */}
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-100 to-blue-100 transition-all duration-300 group-hover:scale-110 group-hover:from-violet-600 group-hover:to-blue-600">
+                    <brandItem.icon className="h-8 w-8 text-violet-700 transition-colors duration-300 group-hover:text-white" />
+                  </div>
+
+                  {/* Brand Name */}
+                  <span className="text-center font-bold text-gray-800 transition-colors duration-300 group-hover:text-violet-700">
+                    {brandItem.label}
+                  </span>
+
+                  <span className="mt-1 text-xs text-gray-400 transition-colors group-hover:text-violet-500">
+                    Explore Collection →
+                  </span>
                 </CardContent>
               </Card>
             ))}
           </div>
         </div>
       </section>
+
       <section className="py-12 bg-gray-50">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-8">
