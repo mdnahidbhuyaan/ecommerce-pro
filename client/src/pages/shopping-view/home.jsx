@@ -102,9 +102,9 @@ function ShoppingHome() {
   console.log(productList, "productList");
   return (
     <div className="flex flex-col min-h-screen">
-      <div className="relative h-[450px] w-full overflow-hidden sm:h-[550px] lg:h-[600px]">
+      <div className="relative h-[450px] w-full overflow-hidden rounded-2xl border border-violet-100 shadow-xl shadow-violet-200/50 sm:h-[550px] lg:h-[600px]">
         {/* Banner Images */}
-        <div className="relative aspect-[18/8] w-full overflow-hidden">
+        <div className="absolute inset-0">
           {slides.map((slide, index) => (
             <img
               src={slide}

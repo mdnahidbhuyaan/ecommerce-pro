@@ -7,8 +7,7 @@ const {
   deleteAddress,
 } = require("../../controllers/shop/address-controller");
 
-const { authMiddleware } = require("../../middleware/auth-middleware");
-
+const authMiddleware = require("../../middleware/auth-middleware");
 const router = express.Router();
 
 router.post("/add", authMiddleware, addAddress);

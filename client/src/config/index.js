@@ -173,7 +173,6 @@ export const sortOptions = [
   { id: "title-atoz", label: "Title: A to Z" },
   { id: "title-ztoa", label: "Title: Z to A" },
 ];
-
 export const addressFormControls = [
   {
     label: "Address",
@@ -181,6 +180,7 @@ export const addressFormControls = [
     componentType: "input",
     type: "text",
     placeholder: "Enter your address",
+    required: true,
   },
   {
     label: "City",
@@ -188,6 +188,7 @@ export const addressFormControls = [
     componentType: "input",
     type: "text",
     placeholder: "Enter your city",
+    required: true,
   },
   {
     label: "Pincode",
@@ -195,13 +196,16 @@ export const addressFormControls = [
     componentType: "input",
     type: "text",
     placeholder: "Enter your pincode",
+    required: true,
   },
   {
     label: "Phone",
     name: "phone",
     componentType: "input",
-    type: "text",
+    type: "tel",
     placeholder: "Enter your phone number",
+    required: true,
+    maxLength: 11,
   },
   {
     label: "Notes",

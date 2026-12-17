@@ -18,7 +18,6 @@ function CommonForm({
   onSubmit,
   buttonText,
   isBtnDisabled,
-
 }) {
   function renderInputsByComponentType(getControlItem) {
     let element = null;
@@ -119,6 +118,7 @@ function CommonForm({
   return (
     <form onSubmit={onSubmit} className="w-full">
       <div className="flex flex-col gap-5">
+   
         {formControls.map((controlItem) => (
           <div className="grid w-full gap-2" key={controlItem.name}>
             <Label
