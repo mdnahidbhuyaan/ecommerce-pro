@@ -167,7 +167,7 @@ function ShoppingHome() {
           {/* Section Heading */}
           <div className="text-center mb-12">
             <span className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
-              Explore Our Collection
+              Explore Our Collectionn
             </span>
 
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mt-3">
