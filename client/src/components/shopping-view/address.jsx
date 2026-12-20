@@ -21,17 +21,29 @@ const initialAddressFormData = {
 };
 function Address() {
   const [formData, setFormData] = useState(initialAddressFormData);
-    const [currentEditedId, setCurrentEditedId] = useState(null);
+  const [currentEditedId, setCurrentEditedId] = useState(null);
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   const { addressList } = useSelector((state) => state.shopAddress);
   function handleManageAddress(event) {
     event.preventDefault();
-    currentEditedId !== null ? dispatch(editAddress({
+    if (addressList.length >= 3 && currentEditedId === null) {
+      setFormData(initialAddressFormData);
+      toast.add({
+        title: "You can add max 3 addresses",
+        // variant: "destructive",
+      });
+
+      return;
+    }
+    currentEditedId !== null
+      ? dispatch(
+          editAddress({
             userId: user?.id,
             addressId: currentEditedId,
             formData,
-    })).then((data) => {
+          }),
+        ).then((data) => {
           if (data?.payload?.success) {
             dispatch(fetchAllAddresses(user?.id));
             setCurrentEditedId(null);
@@ -41,29 +53,29 @@ function Address() {
             });
           }
         })
-   : dispatch(
-      addNewAddress({
-        ...formData,
-        userId: user?.id,
-      }),
-    ).then((data) => {
-      if (data?.payload?.success) {
-        dispatch(fetchAllAddresses(user?.id));
-        setFormData(initialAddressFormData);
-      }
+      : dispatch(
+          addNewAddress({
+            ...formData,
+            userId: user?.id,
+          }),
+        ).then((data) => {
+          if (data?.payload?.success) {
+            dispatch(fetchAllAddresses(user?.id));
+            setFormData(initialAddressFormData);
+          }
+        });
+  }
+  function handleEditAddress(getCuurentAddress) {
+    setCurrentEditedId(getCuurentAddress?._id);
+    setFormData({
+      ...formData,
+      address: getCuurentAddress?.address,
+      city: getCuurentAddress?.city,
+      phone: getCuurentAddress?.phone,
+      pincode: getCuurentAddress?.pincode,
+      notes: getCuurentAddress?.notes,
     });
   }
-    function handleEditAddress(getCuurentAddress) {
-      setCurrentEditedId(getCuurentAddress?._id);
-      setFormData({
-        ...formData,
-        address: getCuurentAddress?.address,
-        city: getCuurentAddress?.city,
-        phone: getCuurentAddress?.phone,
-        pincode: getCuurentAddress?.pincode,
-        notes: getCuurentAddress?.notes,
-      });
-    }
   function isFormValid() {
     return Object.keys(formData)
       .map((key) => formData[key].trim() !== "")
@@ -72,11 +84,14 @@ function Address() {
   function handleDeleteAddress(getCurrentAddress) {
     dispatch(
       deleteAddress({ userId: user?.id, addressId: getCurrentAddress._id }),
-    ).then(data=>{
-      if(data?.payload?.success){
-        dispatch(fetchAllAddresses(user?.id))
+    ).then((data) => {
+      if (data?.payload?.success) {
+        dispatch(fetchAllAddresses(user?.id));
+        toast.add({
+          title: "Address deleted successfully",
+        });
       }
-    })
+    });
   }
 
   useEffect(() => {
@@ -107,9 +122,7 @@ function Address() {
           formControls={addressFormControls}
           formData={formData}
           setFormData={setFormData}
-          buttonText={
-            currentEditedId !== null ? "Edit" : "Add"
-          }
+          buttonText={currentEditedId !== null ? "Edit" : "Add"}
           onSubmit={handleManageAddress}
           isBtnDisabled={!isFormValid()}
         />
