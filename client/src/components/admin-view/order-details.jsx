@@ -1,6 +1,6 @@
 
 function AdminOrdersDetailsView() {
-    return <div>AdminOrdersDetailsView</div>;
+    return <div>AdminOrdersDetailsVieww</div>;
 }
 
 export default AdminOrdersDetailsView;
