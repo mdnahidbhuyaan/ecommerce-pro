@@ -8,6 +8,7 @@ const adminProductRouter = require("./routes/admin/products-routes")
 const shopProductRouter = require("./routes/shop/product-routes")
 const shopCartRouter = require("./routes/shop/cart-routes")
 const shopAdressRouter = require("./routes/shop/address-routes.js")
+const shopOrderRouter = require("./routes/shop/order-routes.js")
 
 
 const connectDB = require("./config/db");
@@ -38,6 +39,7 @@ app.use("/api/admin/product",adminProductRouter)
 app.use("/api/shop/product", shopProductRouter);
 app.use("/api/shop/cart", shopCartRouter)
 app.use("/api/shop/address", shopAdressRouter)
+app.use("/api/shop/order", shopOrderRouter)
 
 
 // Server Start
