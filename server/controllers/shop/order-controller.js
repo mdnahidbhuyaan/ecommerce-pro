@@ -84,7 +84,7 @@ const createOrder = async (req, res) => {
             },
           },
           {
-            new: true,
+            returnDocument: "after",
             session,
           },
         );

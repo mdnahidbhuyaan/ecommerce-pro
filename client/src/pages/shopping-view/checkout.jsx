@@ -1,87 +1,134 @@
-/* eslint-disable no-unused-vars */
 import Address from "@/components/shopping-view/address";
 import img from "../../assets/account.jpg";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import UserCartItemsContent from "@/components/shopping-view/cart-items-content";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+
+import { createNewOrder } from "@/store/shop/order-slice";
+
 function ShoppingCheckout() {
-  const { cartItems } = useSelector((state) => state.shopCart);
-  const { user } = useSelector((state) => state.auth);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+
+
   const [currentSelectedAddress, setCurrentSelectedAddress] = useState(null);
- 
+
+ const { cartItems } = useSelector((state) => state.shopCart);
+
+ const { isLoading } = useSelector((state) => state.shopOrder);
 
 
-  console.log(currentSelectedAddress, "currentSelectedAddress");
+  // Calculate Cart Total
   const totalCartAmount =
-    cartItems && cartItems.items && cartItems.items.length > 0
+    cartItems?.items?.length > 0
       ? cartItems.items.reduce(
           (sum, currentItem) =>
             sum +
             (currentItem?.salePrice > 0
-              ? currentItem?.salePrice
-              : currentItem?.price) *
-              currentItem?.quantity,
+              ? currentItem.salePrice
+              : currentItem.price) *
+              currentItem.quantity,
           0,
         )
       : 0;
-      function handleInitiatePaypalPayment(){
- const orderData = {
-   userId: user?.id,
-   cartId: cartItems?._id,
-   cartItems: cartItems.items.map((singleCartItem) => ({
-     productId: singleCartItem?.productId,
-     title: singleCartItem?.title,
-     image: singleCartItem?.image,
-     price:
-       singleCartItem?.salePrice > 0
-         ? singleCartItem?.salePrice
-         : singleCartItem?.price,
-     quantity: singleCartItem?.quantity,
-   })),
-   addressInfo: {
-     addressId: currentSelectedAddress?._id,
-     address: currentSelectedAddress?.address,
-     city: currentSelectedAddress?.city,
-     pincode: currentSelectedAddress?.pincode,
-     phone: currentSelectedAddress?.phone,
-     notes: currentSelectedAddress?.notes,
-   },
-   orderStatus: "pending",
-   paymentMethod: "paypal",
-   paymentStatus: "pending",
-   totalAmount: totalCartAmount,
-   orderDate: new Date(),
-   orderUpdateDate: new Date(),
-   paymentId: "",
-   payerId: "",
- };
-      }
+
+  // Create COD Order
+
+async function handleCreateOrder() {
+  try {
+    // Check cart
+    if (!cartItems?.items?.length) {
+      toast.error("Your cart is empty!");
+      return;
+    }
+
+    // Check selected address
+    if (!currentSelectedAddress?._id) {
+      toast.error("Please select a delivery address!");
+      return;
+    }
+
+    // Prepare order data
+    const orderData = {
+      addressId: currentSelectedAddress._id,
+    };
+
+    console.log("Order Data:", orderData);
+
+    // Create order
+    const response = await dispatch(createNewOrder(orderData)).unwrap();
+
+    if (response.success) {
+      toast.success("Order placed successfully!");
+      navigate("/shop/order-success");
+    }
+  } catch (error) {
+    console.error("Order Creation Error:", error);
+
+    toast.error(error?.message || "Failed to place order!");
+  }
+}
+
   return (
     <div className="flex flex-col">
+      {/* Checkout Banner */}
       <div className="relative h-[400px] w-full overflow-hidden">
         <img
           src={img}
+          alt="Checkout banner"
           className="h-full w-full object-cover object-center"
-        />{" "}
+        />
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-5 p-5">
-        <Address setCurrentSelectedAddress={setCurrentSelectedAddress} />
+
+      <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2">
+        {/* Address Section */}
+        <Address
+          setCurrentSelectedAddress={setCurrentSelectedAddress}
+          currentSelectedAddress={currentSelectedAddress}
+        />
+
+        {/* Order Summary */}
         <div className="flex flex-col gap-4">
-          {cartItems && cartItems.items && cartItems.items.length > 0
-            ? cartItems.items.map((item) => (
-                <UserCartItemsContent cartItem={item} />
-              ))
-            : null}
+          {cartItems?.items?.length > 0 ? (
+            cartItems.items.map((item) => (
+              <UserCartItemsContent
+                key={item.productId?._id || item.productId}
+                cartItem={item}
+              />
+            ))
+          ) : (
+            <p className="text-center text-muted-foreground">
+              Your cart is empty!
+            </p>
+          )}
+
+          {/* Total Amount */}
           <div className="space-y-4">
             <div className="flex justify-between">
               <span className="font-bold">Total</span>
-              <span className="font-bold">${totalCartAmount}</span>
+
+              <span className="font-bold">${totalCartAmount.toFixed(2)}</span>
             </div>
           </div>
+
+          {/* Place Order Button */}
           <div className="mt-4 w-full">
-            <Button onClick={handleInitiatePaypalPayment} className="w-full">
-            
+            <Button
+              onClick={handleCreateOrder}
+              disabled={
+                isLoading ||
+                !cartItems?.items?.length ||
+                !currentSelectedAddress?._id
+              }
+              className="w-full"
+            >
+              {isLoading
+                ? "Placing Order..."
+                : "Place Order (Cash on Delivery)"}
             </Button>
           </div>
         </div>

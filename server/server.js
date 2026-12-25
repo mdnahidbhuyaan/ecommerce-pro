@@ -1,22 +1,26 @@
 require("dotenv").config();
+
 const express = require("express");
 const mongoose = require("mongoose");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
-const authRouter = require("./routes/auth/auth-routes.js");
-const adminProductRouter = require("./routes/admin/products-routes")
-const shopProductRouter = require("./routes/shop/product-routes")
-const shopCartRouter = require("./routes/shop/cart-routes")
-const shopAdressRouter = require("./routes/shop/address-routes.js")
-const shopOrderRouter = require("./routes/shop/order-routes.js")
 
+const authRouter = require("./routes/auth/auth-routes.js");
+const adminProductRouter = require("./routes/admin/products-routes");
+const shopProductRouter = require("./routes/shop/product-routes");
+const shopCartRouter = require("./routes/shop/cart-routes");
+const shopAdressRouter = require("./routes/shop/address-routes.js");
+const shopOrderRouter = require("./routes/shop/order-routes.js");
 
 const connectDB = require("./config/db");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
+// Disable ETag to prevent conditional 304 responses
+app.set("etag", false);
+
+// CORS Configuration
 app.use(
   cors({
     origin: "http://localhost:5173",
@@ -32,23 +36,41 @@ app.use(
   }),
 );
 
+// Disable API Response Caching
+app.use("/api", (req, res, next) => {
+  res.setHeader(
+    "Cache-Control",
+    "no-store, no-cache, must-revalidate, private",
+  );
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+  next();
+});
+
+// Global Middleware
 app.use(express.json());
 app.use(cookieParser());
-app.use("/api/auth",authRouter)
-app.use("/api/admin/product",adminProductRouter)
-app.use("/api/shop/product", shopProductRouter);
-app.use("/api/shop/cart", shopCartRouter)
-app.use("/api/shop/address", shopAdressRouter)
-app.use("/api/shop/order", shopOrderRouter)
 
+// API Routes
+app.use("/api/auth", authRouter);
+app.use("/api/admin/product", adminProductRouter);
+app.use("/api/shop/product", shopProductRouter);
+app.use("/api/shop/cart", shopCartRouter);
+app.use("/api/shop/address", shopAdressRouter);
+app.use("/api/shop/order", shopOrderRouter);
 
 // Server Start
 const startServer = async () => {
-  await connectDB();
+  try {
+    await connectDB();
 
-  app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-  });
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Server startup failed:", error);
+    process.exit(1);
+  }
 };
 
 startServer();

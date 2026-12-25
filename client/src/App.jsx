@@ -1,39 +1,56 @@
 import { Route, Routes } from "react-router-dom";
+
 import AuthLayout from "./components/auth/layout";
 import AuthLogin from "./pages/auth/login";
 import AuthRegister from "./pages/auth/register";
+
 import AdminLayout from "./components/admin-view/layout";
 import AdminDashboard from "./pages/admin-view/dashboard";
 import AdminProduct from "./pages/admin-view/products";
 import AdminOrders from "./pages/admin-view/orders";
 import AdminFeatures from "./pages/admin-view/features";
+
 import ShoppingLayout from "./components/shopping-view/layout";
-import NotFound from "./pages/not-found";
 import ShoppingHome from "./pages/shopping-view/home";
 import ShoppingListing from "./pages/shopping-view/listing";
 import ShoppingCheckout from "./pages/shopping-view/checkout";
 import ShoppingAccount from "./pages/shopping-view/account";
-import CheckAuth from "./components/common/check-auth";
+import OrderSuccess from "./pages/shopping-view/order-success";
+
+import NotFound from "./pages/not-found";
 import UnauthPage from "./pages/unauth-page";
+
+import CheckAuth from "./components/common/check-auth";
+
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect } from "react";
 import { checkAuth } from "./store/auth-slice";
+
 import { Skeleton } from "@/components/ui/skeleton";
+import { Toaster } from "sonner";
+import ShoppingOrders from "./pages/shopping-view/orders";
 
 const App = () => {
   const { user, isAuthenticated, isLoading } = useSelector(
     (state) => state.auth,
   );
+
   const dispatch = useDispatch();
 
   useEffect(() => {
     dispatch(checkAuth());
   }, [dispatch]);
-  if (isLoading) return <Skeleton className="w-[800] bg-slate-50 h-[600px]" />;
-  console.log(isLoading, user);
+
+  if (isLoading) {
+    return <Skeleton className="h-[600px] w-[800px] bg-slate-50" />;
+  }
+
   return (
     <div className="flex flex-col overflow-hidden bg-white">
+      <Toaster position="top-right" richColors />
+
       <Routes>
+        {/* Authentication Routes */}
         <Route
           path="/auth"
           element={
@@ -45,6 +62,8 @@ const App = () => {
           <Route path="login" element={<AuthLogin />} />
           <Route path="register" element={<AuthRegister />} />
         </Route>
+
+        {/* Admin Routes */}
         <Route
           path="/admin"
           element={
@@ -58,6 +77,8 @@ const App = () => {
           <Route path="orders" element={<AdminOrders />} />
           <Route path="features" element={<AdminFeatures />} />
         </Route>
+
+        {/* Shopping Routes */}
         <Route
           path="/shop"
           element={
@@ -70,10 +91,13 @@ const App = () => {
           <Route path="listing" element={<ShoppingListing />} />
           <Route path="checkout" element={<ShoppingCheckout />} />
           <Route path="account" element={<ShoppingAccount />} />
-          <Route />
-          <Route />
-          <Route />
+          <Route path="order-success" element={<OrderSuccess />} />
+
+          {/* Customer Order History */}
+          <Route path="orders" element={<ShoppingOrders />} />
         </Route>
+
+        {/* Other Routes */}
         <Route path="/unauth-page" element={<UnauthPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

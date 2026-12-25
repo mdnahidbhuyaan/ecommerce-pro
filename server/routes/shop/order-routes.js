@@ -6,7 +6,12 @@ const {
   getOrderDetails,
 } = require("../../controllers/shop/order-controller");
 
+const authMiddleware = require("../../middleware/auth-middleware");
+
 const router = express.Router();
+
+// Protect all customer order routes
+router.use(authMiddleware);
 
 // Customer Order Routes
 router.post("/create", createOrder);
