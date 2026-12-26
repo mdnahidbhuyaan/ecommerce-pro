@@ -6,7 +6,17 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Dialog } from "@/components/ui/dialog";
 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
 import ShoppingOrderDetailsView from "./order-details-view";
+
 function ShoppingOrders() {
   const dispatch = useDispatch();
 
@@ -15,11 +25,14 @@ function ShoppingOrders() {
 
   const { orderList, isLoading } = useSelector((state) => state.shopOrder);
 
-  useEffect(() => {
-    dispatch(getAllOrdersByUserId());
-  }, [dispatch]);
+  const { user } = useSelector((state) => state.auth);
 
-  // Open Order Details Dialog
+useEffect(() => {
+  if (user?._id || user?.id) {
+    dispatch(getAllOrdersByUserId());
+  }
+}, [dispatch, user?._id, user?.id]);
+
   function handleViewDetails(orderId) {
     setSelectedOrderId(orderId);
     setOpenDetails(true);
@@ -30,6 +43,9 @@ function ShoppingOrders() {
   }
 
   if (!orderList || orderList.length === 0) {
+
+console.log("ORDER LIST:", orderList);
+console.log("ORDER LOADING:", isLoading);
     return (
       <div className="flex min-h-[400px] flex-col items-center justify-center gap-4">
         <h2 className="text-2xl font-bold">No Orders Found</h2>
@@ -46,86 +62,60 @@ function ShoppingOrders() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 p-5">
-      <h1 className="text-2xl font-bold">My Orders</h1>
+    <div className="mx-auto w-full max-w-7xl space-y-6 p-5">
+      <div className="rounded-2xl border bg-white p-5 shadow-sm">
+        <h1 className="mb-6 text-xl font-semibold">Order History</h1>
 
-      {/* Order List */}
-      {orderList.map((order) => (
-        <div
-          key={order._id}
-          className="space-y-4 rounded-xl border p-5 shadow-sm"
-        >
-          {/* Order Information */}
-          <div className="flex flex-wrap justify-between gap-3">
-            <div>
-              <p className="text-sm text-muted-foreground">Order ID</p>
+        <div className="w-full overflow-x-auto">
+          <Table>
+            <p className="text-red-500">Total Orders: {orderList.length}</p>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Order ID</TableHead>
+                <TableHead>Order Date</TableHead>
+                <TableHead>Order Status</TableHead>
+                <TableHead>Order Price</TableHead>
+                <TableHead className="text-center">Action</TableHead>
+              </TableRow>
+            </TableHeader>
 
-              <p className="break-all font-semibold">{order._id}</p>
-            </div>
+            <TableBody>
+              {orderList.map((order) => (
+                <TableRow key={order._id}>
+                  <TableCell className="font-medium">
+                    {order._id.slice(-8)}
+                  </TableCell>
 
-            <div>
-              <p className="text-sm text-muted-foreground">Order Status</p>
+                  <TableCell>
+                    {order.createdAt
+                      ? new Date(order.createdAt).toLocaleDateString("en-GB")
+                      : "N/A"}
+                  </TableCell>
 
-              <p className="font-semibold capitalize">{order.orderStatus}</p>
-            </div>
-          </div>
+                  <TableCell>
+                    <span className="capitalize">{order.orderStatus}</span>
+                  </TableCell>
 
-          {/* Order Products */}
-          <div className="space-y-3">
-            {order.cartItems?.map((item, index) => (
-              <div
-                key={item.productId || index}
-                className="flex items-center gap-4"
-              >
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="h-16 w-16 rounded-md object-cover"
-                />
+                  <TableCell className="font-semibold">
+                    ${Number(order.totalAmount || 0).toFixed(2)}
+                  </TableCell>
 
-                <div className="flex-1">
-                  <p className="font-semibold">{item.title}</p>
-
-                  <p className="text-sm text-muted-foreground">
-                    Quantity: {item.quantity}
-                  </p>
-                </div>
-
-                <p className="font-semibold">
-                  ${(item.price * item.quantity).toFixed(2)}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* Payment Information */}
-          <div className="flex flex-wrap justify-between gap-3 border-t pt-4">
-            <div>
-              <p className="text-sm text-muted-foreground">Payment Method</p>
-
-              <p className="font-semibold uppercase">{order.paymentMethod}</p>
-            </div>
-
-            <div>
-              <p className="text-sm text-muted-foreground">Total Amount</p>
-
-              <p className="font-bold">${order.totalAmount?.toFixed(2)}</p>
-            </div>
-          </div>
-
-          {/* View Order Details */}
-          <div className="flex justify-end border-t pt-4">
-            <Button
-              onClick={() => handleViewDetails(order._id)}
-              className="bg-violet-600 hover:bg-violet-700"
-            >
-              View Details
-            </Button>
-          </div>
+                  <TableCell className="text-center">
+                    <Button
+                      size="sm"
+                      onClick={() => handleViewDetails(order._id)}
+                      className="bg-black text-white hover:bg-gray-800"
+                    >
+                      View Details
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </div>
-      ))}
+      </div>
 
-      {/* Order Details Dialog */}
       <Dialog open={openDetails} onOpenChange={setOpenDetails}>
         <ShoppingOrderDetailsView
           orderId={selectedOrderId}

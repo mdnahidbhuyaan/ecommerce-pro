@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-import { createNewOrder } from "@/store/shop/order-slice";
+import { createNewOrder, getAllOrdersByUserId } from "@/store/shop/order-slice";
 
 function ShoppingCheckout() {
   const dispatch = useDispatch();
@@ -38,6 +38,7 @@ function ShoppingCheckout() {
 
   // Create COD Order
 
+
 async function handleCreateOrder() {
   try {
     // Check cart
@@ -57,13 +58,15 @@ async function handleCreateOrder() {
       addressId: currentSelectedAddress._id,
     };
 
-    console.log("Order Data:", orderData);
-
     // Create order
     const response = await dispatch(createNewOrder(orderData)).unwrap();
 
     if (response.success) {
+      // Refresh customer order list
+      await dispatch(getAllOrdersByUserId()).unwrap();
+
       toast.success("Order placed successfully!");
+
       navigate("/shop/order-success");
     }
   } catch (error) {
@@ -72,6 +75,7 @@ async function handleCreateOrder() {
     toast.error(error?.message || "Failed to place order!");
   }
 }
+
 
   return (
     <div className="flex flex-col">
