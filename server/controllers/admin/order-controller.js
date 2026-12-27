@@ -78,7 +78,7 @@ const updateOrderStatus = async (req, res) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     );

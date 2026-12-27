@@ -152,7 +152,59 @@ const createOrder = async (req, res) => {
     }
   }
 };
+// captures
 
+const capturePayment = async (req, res) => {
+  try {
+    const { paymentId, payerId, orderId } = req.body;
+
+    let order = await Order.findById(orderId);
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order can not be found",
+      });
+    }
+
+    order.paymentStatus = "paid";
+    order.orderStatus = "confirmed";
+    order.paymentId = paymentId;
+    order.payerId = payerId;
+
+    for (let item of order.cartItems) {
+      let product = await Product.findById(item.productId);
+
+      if (!product) {
+        return res.status(404).json({
+          success: false,
+          message: `Not enough stock for this product ${product.title}`,
+        });
+      }
+
+      product.totalStock -= item.quantity;
+
+      await product.save();
+    }
+
+    const getCartId = order.cartId;
+    await Cart.findByIdAndDelete(getCartId);
+
+    await order.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Order confirmed",
+      data: order,
+    });
+  } catch (e) {
+    console.log(e);
+    res.status(500).json({
+      success: false,
+      message: "Some error occured!",
+    });
+  }
+};
 // ========================================
 // 2. GET ALL ORDERS BY USER
 // ========================================
@@ -249,9 +301,13 @@ const getAllOrdersForAdmin = async (req, res) => {
 
 const updateOrderStatus = async (req, res) => {
   try {
+    // 1. Get order ID from URL
     const { orderId } = req.params;
+
+    // 2. Get new status from request body
     const { orderStatus } = req.body;
 
+    // 3. Validate Order ID
     if (!mongoose.isValidObjectId(orderId)) {
       return res.status(400).json({
         success: false,
@@ -259,6 +315,7 @@ const updateOrderStatus = async (req, res) => {
       });
     }
 
+    // 4. Validate order status
     const allowedStatuses = [
       "pending",
       "confirmed",
@@ -274,6 +331,7 @@ const updateOrderStatus = async (req, res) => {
       });
     }
 
+    // 5. Find order from database
     const order = await Order.findById(orderId);
 
     if (!order) {
@@ -283,6 +341,7 @@ const updateOrderStatus = async (req, res) => {
       });
     }
 
+    // 6. Prevent updating final statuses
     if (
       order.orderStatus === "cancelled" ||
       order.orderStatus === "delivered"
@@ -293,12 +352,24 @@ const updateOrderStatus = async (req, res) => {
       });
     }
 
-    // Update order status
+    // 7. Prevent updating to the same status
+    if (order.orderStatus === orderStatus) {
+      return res.status(400).json({
+        success: false,
+        message: "Order already has this status!",
+      });
+    }
+
+    // 8. Update order status
     order.orderStatus = orderStatus;
 
-    // COD payment stays pending until cash collection
+    // 9. Update modification date
+    order.orderUpdateDate = new Date();
+
+    // 10. Save updated order
     await order.save();
 
+    // 11. Send response
     return res.status(200).json({
       success: true,
       message: "Order status updated successfully!",
@@ -313,6 +384,8 @@ const updateOrderStatus = async (req, res) => {
     });
   }
 };
+
+
 
 // ========================================
 // EXPORT CONTROLLERS

@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable react-hooks/static-components */
 import { HousePlug, LogOut, Menu, ShoppingCart, UserCog } from "lucide-react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { Sheet, SheetTrigger, SheetContent } from "../ui/sheet";
 import { Button } from "../ui/button";
 import { useDispatch, useSelector } from "react-redux";
@@ -25,23 +25,28 @@ import { fetchCartItems } from "@/store/shop/cart-slice";
 import { Label } from "../ui/label";
 
 function MenuItems() {
-  const navigate = useNavigate()
-  function handleNavigate (getCurrentMenuItems){
-sessionStorage.removeItem("filters")
-const currentFilters = getCurrentMenuItems.id !== "home" ? 
-{
-  category : [getCurrentMenuItems.id]
-} : null
-sessionStorage.setItem("filters", JSON.stringify(currentFilters))
-navigate(getCurrentMenuItems.path)
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams,setSearchParams] = useSearchParams()
+  function handleNavigate(getCurrentMenuItems) {
+    sessionStorage.removeItem("filters");
+    const currentFilters =
+      getCurrentMenuItems.id !== "home" && getCurrentMenuItems.id !== "products"
+        ? {
+            category: [getCurrentMenuItems.id],
+          }
+        : null;
+    sessionStorage.setItem("filters", JSON.stringify(currentFilters));
+    location.pathname.includes("listing") && currentFilters !== null ? 
+    setSearchParams(new URLSearchParams(`?category=${getCurrentMenuItems.id}`)) :
+    navigate(getCurrentMenuItems.path);
   }
   return (
     <nav className="flex flex-col mb-3 lg:mb-0 lg:items-center gap-5 lg:flex-row mt-5">
       {shoppingViewHeaderMenuItems.map((MenuItems) => (
         <Label
-        onClick={()=>handleNavigate(MenuItems)}
+          onClick={() => handleNavigate(MenuItems)}
           key={MenuItems.id}
-        
           className="text-sm font-semibold cursor-pointer "
         >
           {MenuItems.label}
@@ -57,7 +62,6 @@ function HeaderRightContent() {
   const [openCartSheet, setOpenCartSheet] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-
 
   function handleLogout() {
     dispatch(logoutUser());
@@ -79,7 +83,7 @@ function HeaderRightContent() {
           <span className="sr-only">User Cart</span>
         </Button>
         <UserCartWrapper
-            setOpenCartSheet={setOpenCartSheet}
+          setOpenCartSheet={setOpenCartSheet}
           cartItems={
             cartItems && cartItems.items && cartItems.items.length > 0
               ? cartItems.items

@@ -102,7 +102,7 @@ function ShoppingHome() {
   console.log(productList, "productList");
   return (
     <div className="flex flex-col min-h-screen">
-      <div className="relative h-[450px] w-full overflow-hidden rounded-2xl border border-violet-100 shadow-xl shadow-violet-200/50 sm:h-[550px] lg:h-[600px]">
+      <div className="relative h-[500px] w-full overflow-hidden rounded-2xl border border-violet-100 shadow-xl shadow-violet-200/50 sm:h-[550px] lg:h-[650px]">
         {/* Banner Images */}
         <div className="absolute inset-0">
           {slides.map((slide, index) => (
@@ -110,7 +110,7 @@ function ShoppingHome() {
               src={slide}
               key={index}
               alt={`Banner ${index + 1}`}
-              className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ${
+              className={`absolute inset-0 h-full w-full object-cover object-[center_30%] transition-opacity duration-1000 ${
                 index === currentSlide ? "opacity-100" : "opacity-0"
               }`}
             />

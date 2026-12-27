@@ -11,15 +11,26 @@ import {
 } from "../ui/table";
 import { Button } from "../ui/button";
 import { Dialog } from "../ui/dialog";
+
 import { useEffect, useState } from "react";
-import AdminOrdersDetailsView from "./order-details";
 import { useDispatch, useSelector } from "react-redux";
+
+import AdminOrdersDetailsView from "./order-details";
 
 import {
   getAllOrdersForAdmin,
   getOrderDetailsForAdmin,
   resetOrderDetails,
 } from "@/store/admin/order-slice";
+
+// Order Status Badge Colors
+const statusColors = {
+  pending: "bg-black text-white",
+  confirmed: "bg-green-100 text-green-700",
+  shipped: "bg-purple-100 text-purple-700",
+  delivered: "bg-blue-100 text-blue-700",
+  cancelled: "bg-red-100 text-red-700",
+};
 
 function AdminOrdersView() {
   const [openDetailsDialog, setOpenDetailsDialog] = useState(false);
@@ -102,11 +113,21 @@ function AdminOrdersView() {
                       : "N/A"}
                   </TableCell>
 
+                  {/* Order Status Badge */}
                   <TableCell>
-                    <span className="capitalize">{orderItem.orderStatus}</span>
+                    <span
+                      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+                        statusColors[orderItem.orderStatus] ||
+                        "bg-gray-100 text-gray-700"
+                      }`}
+                    >
+                      {orderItem.orderStatus || "N/A"}
+                    </span>
                   </TableCell>
 
-                  <TableCell>৳{orderItem.totalAmount}</TableCell>
+                  <TableCell>
+                    ৳{Number(orderItem.totalAmount || 0).toFixed(2)}
+                  </TableCell>
 
                   <TableCell>
                     <Button

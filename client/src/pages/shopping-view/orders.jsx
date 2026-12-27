@@ -24,14 +24,13 @@ function ShoppingOrders() {
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 
   const { orderList, isLoading } = useSelector((state) => state.shopOrder);
-
   const { user } = useSelector((state) => state.auth);
 
-useEffect(() => {
-  if (user?._id || user?.id) {
-    dispatch(getAllOrdersByUserId());
-  }
-}, [dispatch, user?._id, user?.id]);
+  useEffect(() => {
+    if (user?._id || user?.id) {
+      dispatch(getAllOrdersByUserId());
+    }
+  }, [dispatch, user?._id, user?.id]);
 
   function handleViewDetails(orderId) {
     setSelectedOrderId(orderId);
@@ -43,9 +42,6 @@ useEffect(() => {
   }
 
   if (!orderList || orderList.length === 0) {
-
-console.log("ORDER LIST:", orderList);
-console.log("ORDER LOADING:", isLoading);
     return (
       <div className="flex min-h-[400px] flex-col items-center justify-center gap-4">
         <h2 className="text-2xl font-bold">No Orders Found</h2>
@@ -61,14 +57,23 @@ console.log("ORDER LOADING:", isLoading);
     );
   }
 
+  const statusColors = {
+    pending: "bg-yellow-100 text-yellow-700",
+    confirmed: "bg-green-100 text-green-700",
+    shipped: "bg-purple-100 text-purple-700",
+    delivered: "bg-blue-100 text-blue-700",
+    cancelled: "bg-red-100 text-red-700",
+  };
+
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6 p-5">
       <div className="rounded-2xl border bg-white p-5 shadow-sm">
         <h1 className="mb-6 text-xl font-semibold">Order History</h1>
 
+        <p className="mb-3 text-red-500">Total Orders: {orderList.length}</p>
+
         <div className="w-full overflow-x-auto">
           <Table>
-            <p className="text-red-500">Total Orders: {orderList.length}</p>
             <TableHeader>
               <TableRow>
                 <TableHead>Order ID</TableHead>
@@ -93,7 +98,14 @@ console.log("ORDER LOADING:", isLoading);
                   </TableCell>
 
                   <TableCell>
-                    <span className="capitalize">{order.orderStatus}</span>
+                    <span
+                      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+                        statusColors[order.orderStatus] ||
+                        "bg-gray-100 text-gray-700"
+                      }`}
+                    >
+                      {order.orderStatus || "N/A"}
+                    </span>
                   </TableCell>
 
                   <TableCell className="font-semibold">
