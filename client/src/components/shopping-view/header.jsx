@@ -31,7 +31,9 @@ function MenuItems() {
   function handleNavigate(getCurrentMenuItems) {
     sessionStorage.removeItem("filters");
     const currentFilters =
-      getCurrentMenuItems.id !== "home" && getCurrentMenuItems.id !== "products"
+      getCurrentMenuItems.id !== "home" &&
+      getCurrentMenuItems.id !== "products" &&
+      getCurrentMenuItems.id !== "search"
         ? {
             category: [getCurrentMenuItems.id],
           }

@@ -71,18 +71,28 @@ function ShoppingHome() {
     dispatch(fetchProductDetails(getCurrentProductId));
   }
 
-  function handleAddToCart(getCurrentProdcutId) {
-    dispatch(addToCart({ productId: getCurrentProdcutId, quantity: 1 })).then(
-      (data) => {
-        if (data?.payload?.success) {
-          dispatch(fetchCartItems(user?.id));
-          toast.add({
-            title: "product is added to cart",
-          });
-        }
-      },
-    );
+async function handleAddToCart(getCurrentProdcutId) {
+  try {
+    await dispatch(
+      addToCart({
+        productId: getCurrentProdcutId,
+        quantity: 1,
+      }),
+    ).unwrap();
+
+    dispatch(fetchCartItems(user?.id));
+
+toast.add({
+  title: "Product is added to cart",
+  type: "success",
+});
+  } catch (error) {
+    toast.add({
+      title: String(error || "Failed to add product to cart"),
+      type: "error",
+    });
   }
+}
 
   useEffect(() => {
     const timer = setInterval(() => {

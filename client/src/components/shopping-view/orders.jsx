@@ -65,7 +65,7 @@ function ShoppingOrders() {
         return "bg-blue-600 text-white hover:bg-blue-700";
 
       case "delivered":
-        return "bg-green-600 text-white hover:bg-green-700";
+        return "bg-yellow-500 text-white hover:bg-yellow-700";
 
       case "cancelled":
         return "bg-red-600 text-white hover:bg-red-700";

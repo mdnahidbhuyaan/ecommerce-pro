@@ -2,11 +2,13 @@ const Cart = require("../../models/Cart");
 const Product = require("../../models/Product");
 const mongoose = require("mongoose");
 
+// ADD TO CART
 const addToCart = async (req, res) => {
   try {
     const { productId, quantity } = req.body;
     const userId = req.user.id;
 
+    // 1. Validate Product ID and Quantity
     if (
       !mongoose.Types.ObjectId.isValid(productId) ||
       !Number.isInteger(quantity) ||
@@ -18,6 +20,7 @@ const addToCart = async (req, res) => {
       });
     }
 
+    // 2. Find Product
     const product = await Product.findById(productId);
 
     if (!product) {
@@ -27,44 +30,74 @@ const addToCart = async (req, res) => {
       });
     }
 
+    // 3. Check Available Stock
+    if (product.totalStock <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Product is out of stock!",
+      });
+    }
+
+    // 4. Find User Cart
     let cart = await Cart.findOne({ userId });
 
     if (!cart) {
       cart = new Cart({ userId, items: [] });
     }
 
+    // 5. Find Existing Product in Cart
     const findCurrentProductIndex = cart.items.findIndex(
       (item) => item.productId.toString() === productId,
     );
 
+    const currentQuantity =
+      findCurrentProductIndex === -1
+        ? 0
+        : cart.items[findCurrentProductIndex].quantity;
+
+    const newTotalQuantity = currentQuantity + quantity;
+
+    // 6. Validate Cart Quantity with Available Stock
+    if (newTotalQuantity > product.totalStock) {
+      return res.status(400).json({
+        success: false,
+        message: `You can only add ${product.totalStock} items`,
+      });
+    }
+
+    // 7. Add or Update Cart Item
     if (findCurrentProductIndex === -1) {
       cart.items.push({ productId, quantity });
     } else {
-      cart.items[findCurrentProductIndex].quantity += quantity;
+      cart.items[findCurrentProductIndex].quantity = newTotalQuantity;
     }
 
+    // 8. Save Cart
     await cart.save();
-    res.status(200).json({
+
+    return res.status(200).json({
       success: true,
       data: cart,
     });
   } catch (error) {
     console.log(error);
-    res.status(500).json({
+
+    return res.status(500).json({
       success: false,
-      message: "Error",
+      message: "Error adding product to cart!",
     });
   }
 };
 
+// FETCH CART ITEMS
 const fetchCartItems = async (req, res) => {
   try {
-   const userId = req.user.id;
+    const userId = req.user.id;
 
     if (!userId) {
       return res.status(400).json({
         success: false,
-        message: "User id is manadatory!",
+        message: "User id is mandatory!",
       });
     }
 
@@ -98,7 +131,7 @@ const fetchCartItems = async (req, res) => {
       quantity: item.quantity,
     }));
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: {
         ...cart._doc,
@@ -107,13 +140,15 @@ const fetchCartItems = async (req, res) => {
     });
   } catch (error) {
     console.log(error);
-    res.status(500).json({
+
+    return res.status(500).json({
       success: false,
-      message: "Error",
+      message: "Error fetching cart items!",
     });
   }
 };
 
+// UPDATE CART ITEM QUANTITY
 const updateCartItemQty = async (req, res) => {
   try {
     const { productId, quantity } = req.body;
@@ -130,7 +165,7 @@ const updateCartItemQty = async (req, res) => {
       });
     }
 
-    // 2. Get authenticated User ID
+    // 2. Get Authenticated User ID
     const userId = req.user.id;
 
     // 3. Find User Cart
@@ -155,18 +190,36 @@ const updateCartItemQty = async (req, res) => {
       });
     }
 
-    // 5. Update Quantity
+    // 5. Find Product Details
+    const product = await Product.findById(productId);
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found!",
+      });
+    }
+
+    // 6. Validate Available Stock
+    if (quantity > product.totalStock) {
+      return res.status(400).json({
+        success: false,
+        message: `You can only add ${product.totalStock} items`,
+      });
+    }
+
+    // 7. Update Quantity
     cart.items[findCurrentProductIndex].quantity = quantity;
 
     await cart.save();
 
-    // 6. Populate Product Information
+    // 8. Populate Product Information
     await cart.populate({
       path: "items.productId",
       select: "image title price salePrice",
     });
 
-    // 7. Prepare Response
+    // 9. Prepare Response
     const populateCartItems = cart.items
       .filter((item) => item.productId)
       .map((item) => ({
@@ -178,7 +231,6 @@ const updateCartItemQty = async (req, res) => {
         quantity: item.quantity,
       }));
 
-    // 8. Send Response
     return res.status(200).json({
       success: true,
       data: {
@@ -196,6 +248,7 @@ const updateCartItemQty = async (req, res) => {
   }
 };
 
+// DELETE CART ITEM
 const deleteCartItem = async (req, res) => {
   try {
     const { productId } = req.params;
@@ -252,7 +305,6 @@ const deleteCartItem = async (req, res) => {
       quantity: item.quantity,
     }));
 
-    // 7. Send Response
     return res.status(200).json({
       success: true,
       data: {

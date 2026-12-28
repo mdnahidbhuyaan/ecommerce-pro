@@ -6,6 +6,7 @@ import shopProductSlice from "./shop/products-slice"
 import shopCartSlice from "./shop/cart-slice"
 import shopAddressSlice from "./shop/address-slice"
 import shopOrderSlice from "./shop/order-slice"
+import shopSearchSlice from "./shop/search-slice"
 
 
 const store = configureStore({
@@ -16,7 +17,8 @@ const store = configureStore({
         shopProduct : shopProductSlice,
         shopCart : shopCartSlice,
         shopAddress : shopAddressSlice,
-        shopOrder : shopOrderSlice
+        shopOrder : shopOrderSlice,
+        shopSearch : shopSearchSlice
     }
 })
 

@@ -1,5 +1,6 @@
 import { Button } from "../ui/button";
 import { Card, CardContent, CardFooter } from "../ui/card";
+import ProductStockBadge from "../common/product-stock-badge";
 
 function AdminProductTile({
   product,
@@ -8,21 +9,22 @@ function AdminProductTile({
   setCurrentEditedId,
   handleDelete,
 }) {
-  console.log(product, "Product Data");
-  console.log(product?._id, "Product ID");
   return (
     <Card className="w-full max-w-sm mx-auto overflow-hidden pt-0 shadow-md">
-      <div className="w-full h-[450px] overflow-hidden rounded-t-lg ">
+      <div className="relative">
         <img
-          src={product?.image}
-          alt={product?.title}
-          className="w-full h-full object-cover"
+          src={product.image}
+          alt={product.title}
+          className="w-full h-[450px] object-cover rounded-t-lg"
         />
+
+        <ProductStockBadge product={product} />
       </div>
 
       <CardContent>
         <h2 className="text-xl font-bold mb-2 mt-2">{product?.title}</h2>
 
+        {/* Product Price */}
         <div className="flex justify-between items-center mb-2">
           <span
             className={`${
@@ -36,24 +38,26 @@ function AdminProductTile({
             <span className="text-lg font-bold">${product?.salePrice}</span>
           ) : null}
         </div>
+
+        {/* Product Stock Quantity */}
+        <p className="text-sm text-muted-foreground">
+          Available Stock: {product?.totalStock}
+        </p>
       </CardContent>
 
+      {/* Edit and Delete Buttons */}
       <CardFooter className="flex justify-between items-center">
         <Button
           onClick={() => {
             setOpenCreateProductsDialog(true);
             setCurrentEditedId(product?._id);
             setFormData(product);
-
           }}
         >
           Edit
         </Button>
-        <Button onClick={() => 
-        
-           handleDelete(product?._id)}
-           
-           >Delete</Button>
+
+        <Button onClick={() => handleDelete(product?._id)}>Delete</Button>
       </CardFooter>
     </Card>
   );

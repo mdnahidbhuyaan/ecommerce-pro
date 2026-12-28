@@ -5,30 +5,51 @@ import { Dialog, DialogContent } from "../ui/dialog";
 import { Separator } from "../ui/separator";
 import { Input } from "../ui/input";
 import { useDispatch, useSelector } from "react-redux";
+
 import { addToCart, fetchCartItems } from "@/store/shop/cart-slice";
+
 import { toast } from "@/components/ui/toast";
 import { setProductDetails } from "@/store/shop/products-slice";
 
 function ProductDetailsDialog({ open, setOpen, productDetails }) {
-  const dispatch = useDispatch()
-  const {user} = useSelector(state=>state.auth)
+  const dispatch = useDispatch();
 
-    function handleAddToCart(getCurrentProdcutId) {
-      dispatch(addToCart({ productId: getCurrentProdcutId, quantity: 1 })).then(
-        (data) => {
-          if (data?.payload?.success) {
-            dispatch(fetchCartItems(user?.id));
-            toast.add({
-              title: "product is added to cart",
-            });
-          }
-        },
-      );
+  const { user } = useSelector((state) => state.auth);
+
+  // Check Product Stock
+  const isOutOfStock = productDetails?.totalStock <= 0;
+
+  // Add Product to Cart
+  function handleAddToCart(getCurrentProductId) {
+    if (isOutOfStock) {
+      toast.add({
+        title: "Product is out of stock!",
+      });
+      return;
     }
-    function handleDialogClose (){
-      setOpen(false)
-      dispatch(setProductDetails())
-    }
+
+    dispatch(
+      addToCart({
+        productId: getCurrentProductId,
+        quantity: 1,
+      }),
+    ).then((data) => {
+      if (data?.payload?.success) {
+        dispatch(fetchCartItems(user?.id));
+
+        toast.add({
+          title: "Product is added to cart",
+        });
+      }
+    });
+  }
+
+  // Close Product Details Dialog
+  function handleDialogClose() {
+    setOpen(false);
+    dispatch(setProductDetails());
+  }
+
   return (
     <Dialog open={open} onOpenChange={handleDialogClose}>
       <DialogContent className="grid grid-cols-2 gap-8 sm:p-12 max-w-[90vw] sm:max-w-[80vw] lg:max-w-[70vw]">
@@ -41,13 +62,18 @@ function ProductDetailsDialog({ open, setOpen, productDetails }) {
             className="aspect-square w-full object-cover"
           />
         </div>
-        <div className="">
+
+        <div>
+          {/* Product Information */}
           <div>
             <h1 className="text-3xl font-extrabold">{productDetails?.title}</h1>
+
             <p className="text-muted-foreground text-2xl mb-5 mt-4">
               {productDetails?.description}
             </p>
           </div>
+
+          {/* Product Price */}
           <div className="flex items-center justify-between">
             <p
               className={`text-3xl font-bold text-primary ${
@@ -56,12 +82,28 @@ function ProductDetailsDialog({ open, setOpen, productDetails }) {
             >
               ${productDetails?.price}
             </p>
+
             {productDetails?.salePrice > 0 ? (
               <p className="text-2xl font-bold text-muted-foreground">
                 ${productDetails?.salePrice}
               </p>
             ) : null}
           </div>
+
+          {/* Product Stock Status */}
+          <div className="mt-3">
+            {isOutOfStock ? (
+              <span className="text-sm font-semibold text-red-600">
+                Out of Stock
+              </span>
+            ) : (
+              <span className="text-sm font-semibold text-green-600">
+                In Stock ({productDetails?.totalStock} available)
+              </span>
+            )}
+          </div>
+
+          {/* Product Rating */}
           <div className="flex items-center gap-2 mt-2">
             <div className="flex items-center gap-0.5">
               <StarIcon className="w-5 h-5 fill-primary" />
@@ -70,89 +112,57 @@ function ProductDetailsDialog({ open, setOpen, productDetails }) {
               <StarIcon className="w-5 h-5 fill-primary" />
               <StarIcon className="w-5 h-5 fill-primary" />
             </div>
+
             <span className="text-muted-foreground">(4.5)</span>
           </div>
+
+          {/* Add to Cart Button */}
           <div className="mt-5 mb-5">
             <Button
-              className="w-full py-5 rounded-sm"
-              onClick={() =>
-                handleAddToCart(productDetails?._id, productDetails?.totalStock)
-              }
+              className={`w-full py-5 rounded-sm ${
+                isOutOfStock ? "bg-gray-400 cursor-not-allowed" : ""
+              }`}
+              disabled={isOutOfStock}
+              onClick={() => handleAddToCart(productDetails?._id)}
             >
-              Add to Cart
+              {isOutOfStock ? "Out of Stock" : "Add to Cart"}
             </Button>
           </div>
+
           <Separator />
+
+          {/* Reviews */}
           <div className="max-h-[300px] overflow-auto">
             <h2 className="text-xl font-bold mt-2">Reviews</h2>
+
             <div className="grid gap-6">
-              <div className="flex gap-4">
-                <Avatar className="w-10 h-10 border mt-2">
-                  <AvatarFallback>
-                    {/* {reviewItem?.userName[0].toUpperCase()} */}SM
-                  </AvatarFallback>
-                </Avatar>
-                <div className="grid gap-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-bold">Nahid Bhuyaan</h3>
+              {[1, 2, 3].map((review) => (
+                <div className="flex gap-4" key={review}>
+                  <Avatar className="w-10 h-10 border mt-2">
+                    <AvatarFallback>SM</AvatarFallback>
+                  </Avatar>
+
+                  <div className="grid gap-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-bold">Nahid Bhuyaan</h3>
+                    </div>
+
+                    <div className="flex items-center gap-0.5">
+                      <StarIcon className="w-5 h-5 fill-primary" />
+                      <StarIcon className="w-5 h-5 fill-primary" />
+                      <StarIcon className="w-5 h-5 fill-primary" />
+                      <StarIcon className="w-5 h-5 fill-primary" />
+                      <StarIcon className="w-5 h-5 fill-primary" />
+                    </div>
+
+                    <p className="text-muted-foreground">
+                      This is awesome product
+                    </p>
                   </div>
-                  <div className="flex items-center gap-0.5">
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                  </div>
-                  <p className="text-muted-foreground">
-                    This is awesome product
-                  </p>
                 </div>
-              </div>
-              <div className="flex gap-4">
-                <Avatar className="w-10 h-10 border mt-2">
-                  <AvatarFallback>
-                    {/* {reviewItem?.userName[0].toUpperCase()} */}SM
-                  </AvatarFallback>
-                </Avatar>
-                <div className="grid gap-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-bold">Nahid Bhuyaan</h3>
-                  </div>
-                  <div className="flex items-center gap-0.5">
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                  </div>
-                  <p className="text-muted-foreground">
-                    This is awesome product
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <Avatar className="w-10 h-10 border mt-2">
-                  <AvatarFallback>
-                    {/* {reviewItem?.userName[0].toUpperCase()} */}SM
-                  </AvatarFallback>
-                </Avatar>
-                <div className="grid gap-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-bold">Nahid Bhuyaan</h3>
-                  </div>
-                  <div className="flex items-center gap-0.5">
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                    <StarIcon className="w-5 h-5 fill-primary" />
-                  </div>
-                  <p className="text-muted-foreground">
-                    This is awesome product
-                  </p>
-                </div>
-              </div>
+              ))}
             </div>
+
             <div className="mt-6 flex gap-2">
               <Input placeholder="Write a review..." />
               <Button>Submit</Button>

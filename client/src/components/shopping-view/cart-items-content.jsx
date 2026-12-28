@@ -7,8 +7,9 @@ import { toast } from "@/components/ui/toast";
 function UserCartItemsContent({ cartItem }) {
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
-  function handleUpdateQuantity(getCartItems, typeOfAction) {
-    dispatch(
+async function handleUpdateQuantity(getCartItems, typeOfAction) {
+  try {
+    await dispatch(
       updateCartQuantity({
         productId: getCartItems?.productId,
         quantity:
@@ -16,14 +17,21 @@ function UserCartItemsContent({ cartItem }) {
             ? getCartItems?.quantity + 1
             : getCartItems?.quantity - 1,
       }),
-    ).then(data => {
-      if(data.payload?.success){
-        toast.add({
-         title:"Cart item updated success"
-        })
-      }
-    })
+    ).unwrap();
+
+    toast.add({
+      title: "Cart item updated successfully",
+      type: "success",
+    });
+  } catch (error) {
+    console.log("UPDATE CART ERROR:", error);
+
+    toast.add({
+      title: String(error || "Failed to update cart"),
+      type: "error",
+    });
   }
+}
   function handleCartItemDelete(getCartItem) {
     dispatch(
       deleteCartItem({ userId: user?.id, productId: getCartItem?.productId }),

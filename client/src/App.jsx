@@ -29,6 +29,7 @@ import { checkAuth } from "./store/auth-slice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "sonner";
 import ShoppingOrders from "./pages/shopping-view/orders";
+import SearchProducts from "./pages/shopping-view/search";
 
 const App = () => {
   const { user, isAuthenticated, isLoading } = useSelector(
@@ -95,6 +96,7 @@ const App = () => {
 
           {/* Customer Order History */}
           <Route path="orders" element={<ShoppingOrders />} />
+          <Route path="search" element={<SearchProducts />} />
         </Route>
 
         {/* Other Routes */}

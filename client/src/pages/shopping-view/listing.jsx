@@ -75,16 +75,26 @@ const categorySearchParams = searchParams.get("category");
    console.log(getCurrentProductId)
    dispatch(fetchProductDetails(getCurrentProductId))
   }
-  function handleAddToCart (getCurrentProdcutId){
-  dispatch(addToCart({ productId:getCurrentProdcutId, quantity : 1 })).then(data=>{
-    if(data?.payload?.success){
-      dispatch(fetchCartItems(user?.id))
-      toast.add({
-        title:"product is added to cart"
-      })
-    }
-  })
+async function handleAddToCart(getCurrentProdcutId) {
+  try {
+    await dispatch(
+      addToCart({
+        productId: getCurrentProdcutId,
+        quantity: 1,
+      }),
+    ).unwrap();
+
+    dispatch(fetchCartItems(user?.id));
+
+    toast.add({
+      title: "Product is added to cart",
+    });
+  } catch (error) {
+    toast.add({
+      title: error || "Failed to add product to cart",
+    });
   }
+}
 
   useEffect(() => {
     setSort("price-lowtohigh");
@@ -149,6 +159,7 @@ if(productDetails !== null ) setOpenDetailsDialog(true)
           {productList && productList.length > 0
             ? productList.map((productItem) => (
                 <ShoppingProductTile
+                  key={productItem._id}
                   handleGetProductDetails={handleGetProductDetails}
                   product={productItem}
                   handleAddToCart={handleAddToCart}
@@ -157,7 +168,11 @@ if(productDetails !== null ) setOpenDetailsDialog(true)
             : null}
         </div>
       </div>
-      <ProductDetailsDialog open={openDetailsDialog} setOpen={setOpenDetailsDialog} productDetails={productDetails}/>
+      <ProductDetailsDialog
+        open={openDetailsDialog}
+        setOpen={setOpenDetailsDialog}
+        productDetails={productDetails}
+      />
     </div>
   );
 }
