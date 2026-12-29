@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const Order = require("../../models/Order");
 const Cart = require("../../models/Cart");
 const Address = require("../../models/Address");
-const Product = require("../../models/Product");
+const Product = require("../../models/product");
 
 // ========================================
 // 1. CREATE ORDER (COD)

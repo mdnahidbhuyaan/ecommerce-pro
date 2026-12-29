@@ -130,7 +130,7 @@ function CommonForm({
       <Button
         disabled={isBtnDisabled || isLoading}
         type="submit"
-        className="mt-7 h-12 w-full rounded-sm bg-violet-600 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition-all duration-300 hover:bg-violet-700 hover:shadow-violet-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-7 h-12 w-full rounded-sm bg-black text-sm font-semibold text-white shadow-lg shadow-gray-300 transition-all duration-300 hover:bg-gray-800 hover:shadow-gray-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isLoading ? "Updating..." : buttonText || "Submit"}
       </Button>

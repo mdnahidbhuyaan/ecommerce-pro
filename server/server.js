@@ -13,6 +13,7 @@ const shopCartRouter = require("./routes/shop/cart-routes");
 const shopAdressRouter = require("./routes/shop/address-routes.js");
 const shopOrderRouter = require("./routes/shop/order-routes.js");
 const shopSearchRouter = require("./routes/shop/search-routes.js");
+const shopReviewRouter = require("./routes/shop/review-routes.js");
 
 const connectDB = require("./config/db");
 
@@ -63,7 +64,7 @@ app.use("/api/shop/cart", shopCartRouter);
 app.use("/api/shop/address", shopAdressRouter);
 app.use("/api/shop/order", shopOrderRouter);
 app.use("/api/shop/search", shopSearchRouter)
-
+app.use("/api/shop/review", shopReviewRouter);
 // Server Start
 const startServer = async () => {
   try {

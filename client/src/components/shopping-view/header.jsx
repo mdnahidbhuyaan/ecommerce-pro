@@ -27,7 +27,7 @@ import { Label } from "../ui/label";
 function MenuItems() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams,setSearchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams();
   function handleNavigate(getCurrentMenuItems) {
     sessionStorage.removeItem("filters");
     const currentFilters =
@@ -39,9 +39,11 @@ function MenuItems() {
           }
         : null;
     sessionStorage.setItem("filters", JSON.stringify(currentFilters));
-    location.pathname.includes("listing") && currentFilters !== null ? 
-    setSearchParams(new URLSearchParams(`?category=${getCurrentMenuItems.id}`)) :
-    navigate(getCurrentMenuItems.path);
+    location.pathname.includes("listing") && currentFilters !== null
+      ? setSearchParams(
+          new URLSearchParams(`?category=${getCurrentMenuItems.id}`),
+        )
+      : navigate(getCurrentMenuItems.path);
   }
   return (
     <nav className="flex flex-col mb-3 lg:mb-0 lg:items-center gap-5 lg:flex-row mt-5">
@@ -79,9 +81,12 @@ function HeaderRightContent() {
         <Button
           onClick={() => setOpenCartSheet(true)}
           variant="outline"
-          size="icon"
+          className="relative w-10 h-10"
         >
           <ShoppingCart className="w-6 h-6" />
+          <span className="absolute top-[-5px] right-[2px] text-sm">
+            {cartItems?.items?.length || 0}
+          </span>
           <span className="sr-only">User Cart</span>
         </Button>
         <UserCartWrapper
