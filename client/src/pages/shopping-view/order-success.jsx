@@ -1,10 +1,22 @@
-import { useSelector } from "react-redux";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+import { clearCart } from "@/store/shop/cart-slice";
 
 function OrderSuccess() {
+  const dispatch = useDispatch();
+
   const { orderDetails } = useSelector((state) => state.shopOrder);
+
+  // CLEAR REDUX CART AFTER SUCCESSFUL ORDER
+  useEffect(() => {
+    if (orderDetails?._id) {
+      dispatch(clearCart());
+    }
+  }, [orderDetails?._id, dispatch]);
 
   if (!orderDetails) {
     return (
@@ -66,7 +78,7 @@ function OrderSuccess() {
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button asChild className="flex-1">
-            <Link to="/shop/account">My Account</Link>
+            <Link to="/shop/account">View Details</Link>
           </Button>
 
           <Button asChild variant="outline" className="flex-1">

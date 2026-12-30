@@ -45,7 +45,7 @@ function SearchProducts() {
       setSearchParams({});
     }
 
-    if (trimmedKeyword.length <= 3) {
+    if (trimmedKeyword.length < 3) {
       dispatch(resetSearchResults());
       return;
     }

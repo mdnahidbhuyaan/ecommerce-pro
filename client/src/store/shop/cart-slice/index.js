@@ -4,22 +4,18 @@ import axios from "axios";
 const initialState = {
   cartItems: [],
   isLoading: false,
+  error: null,
 };
 
-
+// ADD TO CART
 export const addToCart = createAsyncThunk(
   "cart/addToCart",
   async ({ productId, quantity }, { rejectWithValue }) => {
     try {
       const response = await axios.post(
         "http://localhost:5000/api/shop/cart/add",
-        {
-          productId,
-          quantity,
-        },
-        {
-          withCredentials: true,
-        },
+        { productId, quantity },
+        { withCredentials: true },
       );
 
       return response.data;
@@ -31,15 +27,14 @@ export const addToCart = createAsyncThunk(
   },
 );
 
+// FETCH CART
 export const fetchCartItems = createAsyncThunk(
   "cart/fetchCartItems",
   async (_, { rejectWithValue }) => {
     try {
       const response = await axios.get(
         "http://localhost:5000/api/shop/cart/get",
-        {
-          withCredentials: true,
-        },
+        { withCredentials: true },
       );
 
       return response.data;
@@ -51,16 +46,14 @@ export const fetchCartItems = createAsyncThunk(
   },
 );
 
-
+// DELETE CART ITEM
 export const deleteCartItem = createAsyncThunk(
   "cart/deleteCartItem",
   async ({ productId }, { rejectWithValue }) => {
     try {
       const response = await axios.delete(
         `http://localhost:5000/api/shop/cart/${productId}`,
-        {
-          withCredentials: true,
-        },
+        { withCredentials: true },
       );
 
       return response.data;
@@ -72,19 +65,15 @@ export const deleteCartItem = createAsyncThunk(
   },
 );
 
+// UPDATE CART QUANTITY
 export const updateCartQuantity = createAsyncThunk(
   "cart/updateCartQuantity",
   async ({ productId, quantity }, { rejectWithValue }) => {
     try {
       const response = await axios.put(
         "http://localhost:5000/api/shop/cart/update-cart",
-        {
-          productId,
-          quantity,
-        },
-        {
-          withCredentials: true,
-        },
+        { productId, quantity },
+        { withCredentials: true },
       );
 
       return response.data;
@@ -96,61 +85,72 @@ export const updateCartQuantity = createAsyncThunk(
   },
 );
 
-
-
-
+// SHOPPING CART SLICE
 const shoppingCartSlice = createSlice({
   name: "shoppingCart",
   initialState,
-  reducers: {},
+
+  reducers: {
+    // CLEAR CART AFTER SUCCESSFUL ORDER
+    clearCart: (state) => {
+      state.cartItems = [];
+      state.error = null;
+    },
+  },
+
   extraReducers: (builder) => {
     builder
-      // Add To Cart
+
+      // ADD TO CART
       .addCase(addToCart.pending, (state) => {
         state.isLoading = true;
+        state.error = null;
       })
       .addCase(addToCart.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.cartItems = action.payload.data;
+        state.cartItems = action.payload.data || [];
       })
       .addCase(addToCart.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       })
 
-      // Fetch Cart Items
+      // FETCH CART
       .addCase(fetchCartItems.pending, (state) => {
         state.isLoading = true;
+        state.error = null;
       })
       .addCase(fetchCartItems.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.cartItems = action.payload.data;
+        state.cartItems = action.payload.data || [];
       })
       .addCase(fetchCartItems.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       })
 
-      // Update Cart Quantity
+      // UPDATE CART QUANTITY
       .addCase(updateCartQuantity.pending, (state) => {
         state.isLoading = true;
+        state.error = null;
       })
       .addCase(updateCartQuantity.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.cartItems = action.payload.data;
+        state.cartItems = action.payload.data || [];
       })
       .addCase(updateCartQuantity.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       })
 
-      // Delete Cart Item
+      // DELETE CART ITEM
       .addCase(deleteCartItem.pending, (state) => {
         state.isLoading = true;
+        state.error = null;
       })
       .addCase(deleteCartItem.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.cartItems = action.payload.data;
+        state.cartItems = action.payload.data || [];
       })
       .addCase(deleteCartItem.rejected, (state, action) => {
         state.isLoading = false;
@@ -159,5 +159,6 @@ const shoppingCartSlice = createSlice({
   },
 });
 
+export const { clearCart } = shoppingCartSlice.actions;
 
 export default shoppingCartSlice.reducer;

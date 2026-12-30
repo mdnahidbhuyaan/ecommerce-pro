@@ -11,14 +11,14 @@ const VALID_ORDER_STATUS = [
 // Get All Orders
 const getAllOrdersOfAllUsers = async (req, res) => {
   try {
-    const orders = await Order.find({}).sort({ orderDate: -1 });
+    const orders = await Order.find({}).sort({ createdAt: -1 });
 
     return res.status(200).json({
       success: true,
       data: orders,
     });
   } catch (e) {
-    console.log(e);
+    console.log("Get All Orders Error:", e);
 
     return res.status(500).json({
       success: false,
@@ -46,7 +46,7 @@ const getOrderDetailsForAdmin = async (req, res) => {
       data: order,
     });
   } catch (e) {
-    console.log(e);
+    console.log("Get Order Details Error:", e);
 
     return res.status(500).json({
       success: false,
@@ -74,7 +74,6 @@ const updateOrderStatus = async (req, res) => {
       {
         $set: {
           orderStatus,
-          orderUpdateDate: new Date(),
         },
       },
       {
@@ -96,7 +95,7 @@ const updateOrderStatus = async (req, res) => {
       data: order,
     });
   } catch (e) {
-    console.log(e);
+    console.log("Update Order Status Error:", e);
 
     return res.status(500).json({
       success: false,

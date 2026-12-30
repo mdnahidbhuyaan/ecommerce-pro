@@ -14,7 +14,7 @@ const shopAdressRouter = require("./routes/shop/address-routes.js");
 const shopOrderRouter = require("./routes/shop/order-routes.js");
 const shopSearchRouter = require("./routes/shop/search-routes.js");
 const shopReviewRouter = require("./routes/shop/review-routes.js");
-
+const featureRouter = require("./routes/common/feature-routes");
 const connectDB = require("./config/db");
 
 const app = express();
@@ -63,8 +63,10 @@ app.use("/api/shop/product", shopProductRouter);
 app.use("/api/shop/cart", shopCartRouter);
 app.use("/api/shop/address", shopAdressRouter);
 app.use("/api/shop/order", shopOrderRouter);
-app.use("/api/shop/search", shopSearchRouter)
+app.use("/api/shop/search", shopSearchRouter);
 app.use("/api/shop/review", shopReviewRouter);
+app.use("/api/common/feature", featureRouter);
+
 // Server Start
 const startServer = async () => {
   try {

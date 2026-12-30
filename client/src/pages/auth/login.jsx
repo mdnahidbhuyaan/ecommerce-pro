@@ -17,22 +17,27 @@ function AuthLogin() {
 
   const dispatch = useDispatch();
 
-  function onSubmit(event) {
-    event.preventDefault();
 
-    dispatch(loginUser(formData)).then((data) => {
-      if (data?.payload?.success) {
-        toast.add({
-          title: data?.payload?.message,
-        });
-      } else {
-        toast.add({
-          title: data?.payload?.message,
-          variant: "destructive",
-        });
-      }
-    });
-  }
+function onSubmit(event) {
+  event.preventDefault();
+
+  dispatch(loginUser(formData)).then((data) => {
+    if (data?.payload?.success) {
+      toast.add({
+        title: data.payload.message,
+      });
+    } else {
+      toast.add({
+        title:
+          data?.payload?.message ||
+          data?.error?.message ||
+          "Login failed. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+}
+
   return (
     <div className="flex min-h-[85vh] w-full items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">

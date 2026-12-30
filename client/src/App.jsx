@@ -16,6 +16,8 @@ import ShoppingListing from "./pages/shopping-view/listing";
 import ShoppingCheckout from "./pages/shopping-view/checkout";
 import ShoppingAccount from "./pages/shopping-view/account";
 import OrderSuccess from "./pages/shopping-view/order-success";
+import ShoppingOrders from "./pages/shopping-view/orders";
+import SearchProducts from "./pages/shopping-view/search";
 
 import NotFound from "./pages/not-found";
 import UnauthPage from "./pages/unauth-page";
@@ -28,8 +30,6 @@ import { checkAuth } from "./store/auth-slice";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "sonner";
-import ShoppingOrders from "./pages/shopping-view/orders";
-import SearchProducts from "./pages/shopping-view/search";
 
 const App = () => {
   const { user, isAuthenticated, isLoading } = useSelector(
@@ -51,14 +51,13 @@ const App = () => {
       <Toaster position="top-right" richColors />
 
       <Routes>
-        {/* Authentication Routes */}
+        {/* Root Route */}
         <Route
           path="/"
-          element={
-            <CheckAuth isAuthenticated={isAuthenticated} user={user}>
-            </CheckAuth>
-          }
+          element={<CheckAuth isAuthenticated={isAuthenticated} user={user} />}
         />
+
+        {/* Authentication Routes */}
         <Route
           path="/auth"
           element={
@@ -71,11 +70,11 @@ const App = () => {
           <Route path="register" element={<AuthRegister />} />
         </Route>
 
-        {/* Admin Routes */}
+        {/* Admin Routes - Admin Only */}
         <Route
           path="/admin"
           element={
-            <CheckAuth isAuthenticated={isAuthenticated} user={user}>
+            <CheckAuth isAuthenticated={isAuthenticated} user={user} adminOnly>
               <AdminLayout />
             </CheckAuth>
           }
@@ -87,23 +86,64 @@ const App = () => {
         </Route>
 
         {/* Shopping Routes */}
-        <Route
-          path="/shop"
-          element={
-            <CheckAuth isAuthenticated={isAuthenticated} user={user}>
-              <ShoppingLayout />
-            </CheckAuth>
-          }
-        >
+        <Route path="/shop" element={<ShoppingLayout />}>
+          {/* Public Routes */}
           <Route path="home" element={<ShoppingHome />} />
           <Route path="listing" element={<ShoppingListing />} />
-          <Route path="checkout" element={<ShoppingCheckout />} />
-          <Route path="account" element={<ShoppingAccount />} />
-          <Route path="order-success" element={<OrderSuccess />} />
-
-          {/* Customer Order History */}
-          <Route path="orders" element={<ShoppingOrders />} />
           <Route path="search" element={<SearchProducts />} />
+
+          {/* Protected Customer Routes */}
+          <Route
+            path="checkout"
+            element={
+              <CheckAuth
+                isAuthenticated={isAuthenticated}
+                user={user}
+                requireAuth
+              >
+                <ShoppingCheckout />
+              </CheckAuth>
+            }
+          />
+
+          <Route
+            path="account"
+            element={
+              <CheckAuth
+                isAuthenticated={isAuthenticated}
+                user={user}
+                requireAuth
+              >
+                <ShoppingAccount />
+              </CheckAuth>
+            }
+          />
+
+          <Route
+            path="orders"
+            element={
+              <CheckAuth
+                isAuthenticated={isAuthenticated}
+                user={user}
+                requireAuth
+              >
+                <ShoppingOrders />
+              </CheckAuth>
+            }
+          />
+
+          <Route
+            path="order-success"
+            element={
+              <CheckAuth
+                isAuthenticated={isAuthenticated}
+                user={user}
+                requireAuth
+              >
+                <OrderSuccess />
+              </CheckAuth>
+            }
+          />
         </Route>
 
         {/* Other Routes */}

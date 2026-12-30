@@ -7,92 +7,165 @@ const registerUser = async (req, res) => {
   const { userName, email, password } = req.body;
 
   try {
-    const checkUser = await User.findOne({ email });
-    if (checkUser)
-      return res.json({
+    // Input validation
+    if (!userName?.trim() || !email?.trim() || !password) {
+      return res.status(400).json({
         success: false,
-        message: "User Already exists with the same email! Please try again",
+        message: "All fields are required",
       });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid email format",
+      });
+    }
+
+    // Password validation
+    if (typeof password !== "string" || password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters",
+      });
+    }
+
+    const checkUser = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    if (checkUser) {
+      return res.status(409).json({
+        success: false,
+        message: "User already exists with this email",
+      });
+    }
 
     const hashPassword = await bcrypt.hash(password, 12);
+
     const newUser = new User({
-      userName,
-      email,
+      userName: userName.trim(),
+      email: normalizedEmail,
       password: hashPassword,
     });
 
     await newUser.save();
-    res.status(200).json({
+
+    return res.status(201).json({
       success: true,
       message: "Registration successful",
     });
   } catch (e) {
     console.log(e);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      message: "Some error occured",
+      message: "Something went wrong",
     });
   }
 };
 
-// login
+// Login
 const loginUser = async (req, res) => {
   const { email, password } = req.body;
 
   try {
-    const checkUser = await User.findOne({ email });
-    if (!checkUser)
-      return res.json({
+    if (!email?.trim() || !password) {
+      return res.status(400).json({
         success: false,
-        message: "User doesn't exists! Please register first",
+        message: "Email and password are required",
       });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const checkUser = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    if (!checkUser) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+    }
 
     const checkPasswordMatch = await bcrypt.compare(
       password,
       checkUser.password,
     );
-    if (!checkPasswordMatch)
-      return res.json({
+
+    if (!checkPasswordMatch) {
+      return res.status(401).json({
         success: false,
-        message: "Incorrect password! Please try again",
+        message: "Invalid email or password",
       });
+    }
 
     const token = jwt.sign(
       {
         id: checkUser._id,
         role: checkUser.role,
         email: checkUser.email,
-        userName: checkUser.userName
+        userName: checkUser.userName,
       },
       process.env.TOKEN_SECRET_KEY,
-      { expiresIn: "60m" },
+      {
+        expiresIn: "60m",
+        algorithm: "HS256",
+      },
     );
 
-    res.cookie("token", token, { httpOnly: true, secure: false }).json({
-      success: true,
-      message: "Logged in successfully",
-      user: {
-        email: checkUser.email,
-        role: checkUser.role,
-        id: checkUser._id,
-        userName: checkUser.userName
-      },
-    });
+    const cookieOptions = {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 60 * 60 * 1000,
+    };
+
+    return res
+      .cookie("token", token, cookieOptions)
+      .status(200)
+      .json({
+        success: true,
+        message: "Logged in successfully",
+        user: {
+          email: checkUser.email,
+          role: checkUser.role,
+          id: checkUser._id,
+          userName: checkUser.userName,
+        },
+      });
   } catch (e) {
     console.log(e);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      message: "Some error occured",
+      message: "Something went wrong",
     });
   }
 };
-// logout
-const logoutUser = (req, res) => {
-  res.clearCookie("token").json({
-    success: true,
-    message: "Logged out successfully!",
-  });
-};
-// auth middleWare
 
-module.exports = { registerUser, loginUser,logoutUser };
+// Logout
+const logoutUser = (req, res) => {
+  res
+    .clearCookie("token", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+    })
+    .status(200)
+    .json({
+      success: true,
+      message: "Logged out successfully!",
+    });
+};
+
+module.exports = {
+  registerUser,
+  loginUser,
+  logoutUser,
+};
