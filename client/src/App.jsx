@@ -18,6 +18,7 @@ import ShoppingAccount from "./pages/shopping-view/account";
 import OrderSuccess from "./pages/shopping-view/order-success";
 import ShoppingOrders from "./pages/shopping-view/orders";
 import SearchProducts from "./pages/shopping-view/search";
+import AiAssistant from "./pages/shopping-view/ai-assistant";
 
 import NotFound from "./pages/not-found";
 import UnauthPage from "./pages/unauth-page";
@@ -91,6 +92,9 @@ const App = () => {
           <Route path="home" element={<ShoppingHome />} />
           <Route path="listing" element={<ShoppingListing />} />
           <Route path="search" element={<SearchProducts />} />
+
+          {/* AI Shopping Assistant */}
+          <Route path="ai-assistant" element={<AiAssistant />} />
 
           {/* Protected Customer Routes */}
           <Route

@@ -1,5 +1,13 @@
 /* eslint-disable no-unused-vars */
-import { HousePlug, LogOut, Menu, ShoppingCart, UserCog } from "lucide-react";
+
+import {
+  HousePlug,
+  LogOut,
+  Menu,
+  ShoppingCart,
+  UserCog,
+  Bot,
+} from "lucide-react";
 
 import {
   Link,
@@ -73,6 +81,20 @@ function MenuItems() {
           {menuItem.label}
         </Label>
       ))}
+
+      {/* AI Shopping Assistant */}
+
+      <Link
+        to="/shop/ai-assistant"
+        className={`flex items-center gap-2 text-sm font-semibold transition-colors ${
+          location.pathname === "/shop/ai-assistant"
+            ? "text-blue-600"
+            : "text-foreground hover:text-blue-600"
+        }`}
+      >
+        <Bot className="h-4 w-4" />
+        AI Assistant
+      </Link>
     </nav>
   );
 }
