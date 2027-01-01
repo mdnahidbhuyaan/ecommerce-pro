@@ -48,7 +48,7 @@ const App = () => {
   }
 
   return (
-    <div className="flex flex-col overflow-hidden bg-white">
+    <div className="flex flex-col bg-white">
       <Toaster position="top-right" richColors />
 
       <Routes>

@@ -7,6 +7,7 @@ import {
   ShoppingCart,
   UserCog,
   Bot,
+  X,
 } from "lucide-react";
 
 import {
@@ -38,7 +39,6 @@ import UserCartWrapper from "./cart-wrapper";
 
 import { useEffect, useState } from "react";
 import { fetchCartItems } from "@/store/shop/cart-slice";
-import { Label } from "../ui/label";
 import { toast } from "sonner";
 
 // ================= MENU ITEMS =================
@@ -71,25 +71,43 @@ function MenuItems() {
   }
 
   return (
-    <nav className="flex flex-col mb-3 lg:mb-0 lg:items-center gap-5 lg:flex-row mt-5">
-      {shoppingViewHeaderMenuItems.map((menuItem) => (
-        <Label
-          onClick={() => handleNavigate(menuItem)}
-          key={menuItem.id}
-          className="text-sm font-semibold cursor-pointer"
-        >
-          {menuItem.label}
-        </Label>
-      ))}
+    <nav className="mt-5 flex flex-col gap-2 lg:mt-0 lg:flex-row lg:items-center lg:gap-1">
+      {/* HOME, PRODUCTS, SEARCH */}
 
-      {/* AI Shopping Assistant */}
+      {shoppingViewHeaderMenuItems.map((menuItem) => {
+const isActive =
+  menuItem.id === "home"
+    ? location.pathname === "/shop/home" || location.pathname === "/shop"
+    : menuItem.id === "products"
+      ? location.pathname === "/shop/listing" && !searchParams.has("category")
+      : menuItem.id === "search"
+        ? location.pathname === menuItem.path
+        : location.pathname.includes("/shop/listing") &&
+          searchParams.get("category") === menuItem.id;
+
+        return (
+          <button
+            key={menuItem.id}
+            onClick={() => handleNavigate(menuItem)}
+            className={`rounded-xl px-4 py-2.5 text-left text-sm font-bold transition-all duration-300 lg:py-2 ${
+              isActive
+                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25"
+                : "bg-transparent text-gray-600 hover:bg-blue-50 hover:text-blue-700"
+            }`}
+          >
+            {menuItem.label}
+          </button>
+        );
+      })}
+
+      {/* AI SHOPPING ASSISTANT */}
 
       <Link
         to="/shop/ai-assistant"
-        className={`flex items-center gap-2 text-sm font-semibold transition-colors ${
+        className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-300 ${
           location.pathname === "/shop/ai-assistant"
-            ? "text-blue-600"
-            : "text-foreground hover:text-blue-600"
+            ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25"
+            : "bg-gradient-to-r from-blue-50 to-indigo-50 text-indigo-700 hover:from-blue-600 hover:to-indigo-600 hover:text-white"
         }`}
       >
         <Bot className="h-4 w-4" />
@@ -111,34 +129,19 @@ function HeaderRightContent() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  // Authentication Debugging
-  useEffect(() => {
-    console.log("========== AUTH STATUS ==========");
-    console.log("Is Authenticated:", isAuthenticated);
-    console.log("User Information:", user);
-    console.log("Username:", user?.userName);
-    console.log("=================================");
-  }, [isAuthenticated, user]);
-
   // Fetch Cart Only When Authenticated
+
   useEffect(() => {
     if (isAuthenticated && user?.id) {
-      console.log("Fetching Cart for User:", user.id);
       dispatch(fetchCartItems(user.id));
-    } else {
-      console.log("Cart Fetch Skipped: User Not Authenticated");
     }
   }, [dispatch, isAuthenticated, user?.id]);
 
   // Logout Function
+
   async function handleLogout() {
     try {
-      console.log("========== LOGOUT STARTED ==========");
-
-      const response = await dispatch(logoutUser()).unwrap();
-
-      console.log("Logout API Response:", response);
-      console.log("Logout Successful!");
+      await dispatch(logoutUser()).unwrap();
 
       toast.success("Logout successful!");
 
@@ -159,7 +162,7 @@ function HeaderRightContent() {
       <div className="flex items-center">
         <Button
           onClick={() => navigate("/auth/login")}
-          className="h-11 px-8 text-base font-bold rounded-lg shadow-sm"
+          className="h-10 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-6 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition-all duration-300 hover:-translate-y-0.5 hover:from-blue-700 hover:to-indigo-700 hover:shadow-lg sm:h-11 sm:px-8 sm:text-base"
         >
           Login
         </Button>
@@ -170,23 +173,26 @@ function HeaderRightContent() {
   // ================= AUTHENTICATED USER =================
 
   return (
-    <div className="flex lg:items-center lg:flex-row flex-col gap-4">
-      {/* Shopping Cart */}
+    <div className="flex items-center gap-3">
+      {/* SHOPPING CART */}
 
       <Sheet open={openCartSheet} onOpenChange={setOpenCartSheet}>
-        <Button
-          onClick={() => setOpenCartSheet(true)}
-          variant="outline"
-          className="relative w-10 h-10"
-        >
-          <ShoppingCart className="w-6 h-6" />
+        <SheetTrigger asChild>
+          <Button
+            variant="outline"
+            className="relative h-10 w-10 rounded-xl border-gray-200 bg-white text-gray-700 shadow-sm transition-all duration-300 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 sm:h-11 sm:w-11"
+          >
+            <ShoppingCart className="h-5 w-5" />
 
-          <span className="absolute top-[-5px] right-[2px] text-sm">
-            {cartItems?.items?.length || 0}
-          </span>
+            {cartItems?.items?.length > 0 && (
+              <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-1 text-[10px] font-bold text-white shadow-md">
+                {cartItems.items.length}
+              </span>
+            )}
 
-          <span className="sr-only">User Cart</span>
-        </Button>
+            <span className="sr-only">User Cart</span>
+          </Button>
+        </SheetTrigger>
 
         <UserCartWrapper
           setOpenCartSheet={setOpenCartSheet}
@@ -194,33 +200,52 @@ function HeaderRightContent() {
         />
       </Sheet>
 
-      {/* User Avatar and Dropdown */}
+      {/* USER AVATAR AND DROPDOWN */}
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Avatar className="bg-black cursor-pointer">
-            <AvatarFallback className="bg-black text-white font-extrabold">
-              {user?.userName?.[0]?.toUpperCase() || "U"}
-            </AvatarFallback>
-          </Avatar>
+          <button
+            className="rounded-full outline-none ring-offset-2 transition-all duration-300 hover:ring-2 hover:ring-blue-400 focus-visible:ring-2 focus-visible:ring-blue-500"
+            aria-label="Open user menu"
+          >
+            <Avatar className="h-10 w-10 cursor-pointer border-2 border-blue-100 bg-gradient-to-br from-blue-600 to-indigo-600 sm:h-11 sm:w-11">
+              <AvatarFallback className="bg-gradient-to-br from-blue-600 to-indigo-600 text-sm font-extrabold text-white">
+                {user?.userName?.[0]?.toUpperCase() || "U"}
+              </AvatarFallback>
+            </Avatar>
+          </button>
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent side="right" className="w-56">
+        <DropdownMenuContent
+          side="bottom"
+          align="end"
+          className="mt-2 w-60 rounded-2xl border border-gray-100 bg-white p-2 shadow-xl"
+        >
           <DropdownMenuGroup>
-            <DropdownMenuLabel className="text-sm font-semibold text-black">
-              Logged in as {user?.userName}
+            <DropdownMenuLabel className="px-3 py-3">
+              <p className="text-xs font-medium text-gray-400">Logged in as</p>
+
+              <p className="mt-1 truncate text-sm font-bold text-gray-800">
+                {user?.userName}
+              </p>
             </DropdownMenuLabel>
 
             <DropdownMenuSeparator />
 
-            <DropdownMenuItem onClick={() => navigate("/shop/account")}>
+            <DropdownMenuItem
+              onClick={() => navigate("/shop/account")}
+              className="cursor-pointer rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 focus:bg-blue-50 focus:text-blue-700"
+            >
               <UserCog className="mr-2 h-4 w-4" />
-              Account
+              My Account
             </DropdownMenuItem>
 
             <DropdownMenuSeparator />
 
-            <DropdownMenuItem onClick={handleLogout}>
+            <DropdownMenuItem
+              onClick={handleLogout}
+              className="cursor-pointer rounded-lg px-3 py-2.5 text-sm font-semibold text-red-600 focus:bg-red-50 focus:text-red-700"
+            >
               <LogOut className="mr-2 h-4 w-4" />
               Logout
             </DropdownMenuItem>
@@ -236,48 +261,92 @@ function HeaderRightContent() {
 function ShoppingHeader() {
   const { isAuthenticated, user } = useSelector((state) => state.auth);
 
-  useEffect(() => {
-    console.log("========== SHOPPING HEADER ==========");
-    console.log("Authentication:", isAuthenticated);
-    console.log("Current User:", user);
-    console.log("=====================================");
-  }, [isAuthenticated, user]);
+  const [openMobileMenu, setOpenMobileMenu] = useState(false);
 
   return (
-    <header className="fixed top-0 left-0 z-50 w-full shadow-md bg-background">
-      <div className="relative flex h-16 items-center justify-between px-4 md:px-6">
-        {/* Logo */}
+    <header className="fixed left-0 right-0 top-0 z-[100] w-full border-b border-gray-100 bg-white/95 shadow-md backdrop-blur-xl">
+      {" "}
+      <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between px-3 sm:h-[72px] sm:px-5 lg:px-8">
+        {/* LOGO */}
 
-        <Link to="/shop/home" className="flex items-center gap-2">
-          <HousePlug className="h-6 w-6" />
+        <Link
+          to="/shop/home"
+          className="group flex shrink-0 items-center gap-2 sm:gap-3"
+        >
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25 transition-all duration-300 group-hover:scale-110 sm:h-11 sm:w-11">
+            <HousePlug className="h-5 w-5 sm:h-6 sm:w-6" />
+          </div>
 
-          <span className="font-bold text-2xl">Ecommerce</span>
+          <div className="flex flex-col">
+            <span className="text-lg font-extrabold tracking-tight text-gray-900 sm:text-xl">
+              Ecommerce
+            </span>
+
+            <span className="-mt-1 hidden text-[9px] font-bold uppercase tracking-[0.2em] text-blue-600 sm:block">
+              Your Shopping Partner
+            </span>
+          </div>
         </Link>
 
-        {/* Mobile Menu */}
+        {/* MOBILE MENU */}
 
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="outline" size="icon" className="lg:hidden">
-              <Menu className="h-6 w-6" />
+        <div className="flex items-center gap-2 lg:hidden">
+          <Sheet open={openMobileMenu} onOpenChange={setOpenMobileMenu}>
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-10 w-10 rounded-xl border-gray-200 bg-white text-gray-700 shadow-sm transition-all hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600"
+              >
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">Toggle header menu</span>
+              </Button>
+            </SheetTrigger>
 
-              <span className="sr-only">Toggle header menu</span>
-            </Button>
-          </SheetTrigger>
+            <SheetContent
+              side="left"
+              className="w-[85%] max-w-[320px] border-r border-gray-100 bg-white px-5"
+            >
+              {/* MOBILE LOGO */}
 
-          <SheetContent side="left" className="w-full max-w-xs px-5">
-            <MenuItems />
-            <HeaderRightContent />
-          </SheetContent>
-        </Sheet>
+              <Link
+                to="/shop/home"
+                onClick={() => setOpenMobileMenu(false)}
+                className="mt-5 flex items-center gap-3"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white">
+                  <HousePlug className="h-5 w-5" />
+                </div>
 
-        {/* Desktop Navigation */}
+                <span className="text-xl font-extrabold text-gray-900">
+                  Ecommerce
+                </span>
+              </Link>
 
-        <div className="hidden lg:block absolute left-1/2 -translate-x-1/2 -translate-y-3">
+              <div className="my-5 h-px bg-gray-100" />
+
+              {/* MOBILE NAVIGATION */}
+
+              <div onClick={() => setOpenMobileMenu(false)}>
+                <MenuItems />
+              </div>
+
+              <div className="my-5 h-px bg-gray-100" />
+
+              {/* MOBILE USER CONTENT */}
+
+              <HeaderRightContent />
+            </SheetContent>
+          </Sheet>
+        </div>
+
+        {/* DESKTOP NAVIGATION */}
+
+        <div className="hidden lg:block">
           <MenuItems />
         </div>
 
-        {/* Desktop Right Content */}
+        {/* DESKTOP RIGHT CONTENT */}
 
         <div className="hidden lg:block">
           <HeaderRightContent />

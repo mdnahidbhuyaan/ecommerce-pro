@@ -129,94 +129,132 @@ function SearchProducts() {
   }, [productDetails]);
 
   return (
-    <div className="min-h-screen bg-gray-50/70">
-      <div className="container mx-auto md:px-6 px-4 py-10">
-        {/* Page Header */}
-        <div className="text-center mb-10">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-            Find Your Products
-          </h1>
-          <p className="text-sm text-muted-foreground mt-3">
-            Search and discover products from our collection.
+<div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+  <div className="container mx-auto px-4 py-10 md:px-6 lg:py-14">
+
+    {/* Page Header */}
+    <div className="mb-10 text-center">
+      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-600 shadow-md shadow-blue-100">
+        <Search className="h-7 w-7" />
+      </div>
+
+      <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl lg:text-5xl">
+        Find Your Products
+      </h1>
+
+      <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-gray-500 md:text-base">
+        Discover your favorite products and explore our latest collections.
+      </p>
+    </div>
+
+    {/* Search Input */}
+    <div className="mx-auto mb-14 max-w-3xl">
+      <div className="group relative rounded-2xl bg-white shadow-lg shadow-gray-200/70 transition-all duration-300 focus-within:shadow-xl focus-within:shadow-blue-100">
+        <Input
+          value={keyword}
+          name="keyword"
+          onChange={(event) => setKeyword(event.target.value)}
+          className="h-16 w-full rounded-2xl border border-gray-200 bg-white pl-6 pr-14 text-base shadow-none transition-all duration-300 placeholder:text-gray-400 focus-visible:border-blue-400 focus-visible:ring-2 focus-visible:ring-blue-100"
+          placeholder="Search products, brands..."
+        />
+
+        <div className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-blue-600 transition-transform duration-300 group-focus-within:scale-110">
+          <Search className="h-6 w-6" />
+        </div>
+      </div>
+
+      <p className="mt-3 text-center text-xs text-gray-400">
+        Search by product name or brand
+      </p>
+    </div>
+
+    {/* Search Results Header */}
+    <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 className="text-2xl font-extrabold tracking-tight text-gray-900">
+          Search Results
+        </h2>
+
+        <p className="mt-1.5 text-sm text-gray-500">
+          Explore products matching your search.
+        </p>
+      </div>
+
+      {!isLoading && searchResults?.length > 0 && (
+        <div className="w-fit rounded-xl border border-blue-100 bg-blue-50 px-4 py-2.5 shadow-sm">
+          <span className="text-sm font-bold text-blue-700">
+            {searchResults.length} Products Found
+          </span>
+        </div>
+      )}
+    </div>
+
+    {/* Product Grid */}
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+
+      {isLoading ? (
+        <div className="col-span-full flex flex-col items-center justify-center rounded-2xl border bg-white py-24 shadow-md shadow-gray-200/40">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
+
+          <p className="mt-5 text-sm font-semibold text-gray-600">
+            Searching Products...
+          </p>
+
+          <p className="mt-1 text-xs text-gray-400">
+            Please wait a moment
           </p>
         </div>
 
-        {/* Search Input */}
-        <div className="max-w-2xl mx-auto mb-12">
-          <div className="relative">
-            <Input
-              value={keyword}
-              name="keyword"
-              onChange={(event) => setKeyword(event.target.value)}
-              className="h-14 w-full rounded-xl  bg-white pl-5 pr-12 shadow-sm focus-visible:ring-2 focus-visible:ring-black"
-              placeholder="Search products, brands..."
+      ) : searchResults?.length > 0 ? (
+
+        searchResults.map((item) => (
+          <div
+            key={item._id}
+            className="rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-gray-200/70"
+          >
+            <ShoppingProductTile
+              product={item}
+              handleGetProductDetails={handleGetProductDetails}
+              handleAddToCart={handleAddToCart}
             />
-
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
-              <Search className="h-5 w-5 " />
-            </div>
           </div>
-        </div>
+        ))
 
-        {/* Search Results Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <div>
-            <h2 className="text-xl font-bold">Search Results</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Explore products matching your search.
-            </p>
+      ) : (
+
+        <div className="col-span-full overflow-hidden rounded-3xl border border-dashed border-gray-300 bg-white px-5 py-20 text-center shadow-md shadow-gray-200/40">
+
+          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-50 to-indigo-100 shadow-inner">
+            <Search className="h-9 w-9 text-blue-500" />
           </div>
 
-          {!isLoading && searchResults?.length > 0 && (
-            <span className="rounded-full bg-black text-white px-4 py-2 text-xs font-semibold">
-              {searchResults.length} Products Found
-            </span>
-          )}
+          <h2 className="text-2xl font-extrabold tracking-tight text-gray-900">
+            No Results Found
+          </h2>
+
+          <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-gray-500">
+            We couldn't find any products matching your search. Try another
+            product name or brand to discover something amazing.
+          </p>
+
+          <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-gray-50 px-4 py-2 text-xs font-medium text-gray-500">
+            <Search className="h-4 w-4" />
+            Try searching with a different keyword
+          </div>
         </div>
-
-        {/* Product Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-          {isLoading ? (
-            <div className="col-span-full flex flex-col items-center justify-center py-20">
-              <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-black" />
-              <p className="mt-4 text-sm font-medium text-muted-foreground">
-                Searching Products...
-              </p>
-            </div>
-          ) : searchResults?.length > 0 ? (
-            searchResults.map((item) => (
-              <ShoppingProductTile
-                key={item._id}
-                product={item}
-                handleGetProductDetails={handleGetProductDetails}
-                handleAddToCart={handleAddToCart}
-              />
-            ))
-          ) : (
-            <div className="col-span-full flex flex-col items-center justify-center py-20 px-4 rounded-2xl border border-dashed border-gray-300 bg-white">
-              <div className="h-16 w-16 rounded-full bg-gray-100 flex items-center justify-center mb-4">
-                <Search className="h-8 w-8 text-gray-400" />
-              </div>
-
-              <h1 className="text-2xl font-bold">No Results Found</h1>
-
-              <p className="text-sm text-muted-foreground text-center mt-2 max-w-md">
-                We couldn't find any products matching your search. Try another
-                product name or brand.
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Product Details Dialog */}
-        <ProductDetailsDialog
-          open={openDetailsDialog}
-          setOpen={setOpenDetailsDialog}
-          productDetails={productDetails}
-        />
-      </div>
+      )}
     </div>
-  );
+
+    {/* Product Details Dialog */}
+    <ProductDetailsDialog
+      open={openDetailsDialog}
+      setOpen={setOpenDetailsDialog}
+      productDetails={productDetails}
+    />
+
+  </div>
+</div>
+  )
 }
 
 export default SearchProducts;

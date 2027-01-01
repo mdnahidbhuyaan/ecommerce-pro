@@ -10,19 +10,20 @@ import {
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { ArrowUpDownIcon } from "lucide-react";
+import { ArrowUpDownIcon, Search } from "lucide-react";
 import { sortOptions } from "@/config";
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect } from "react";
-import { fetchAllFilteredProducts, fetchProductDetails } from "@/store/shop/products-slice";
+import {
+  fetchAllFilteredProducts,
+  fetchProductDetails,
+} from "@/store/shop/products-slice";
 import ShoppingProductTile from "@/components/shopping-view/product-tile";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ProductDetailsDialog from "@/components/shopping-view/product-details";
 import { addToCart, fetchCartItems } from "@/store/shop/cart-slice";
 import { toast } from "@/components/ui/toast";
-
-
 
 function createSearchParamsHelper(filterParams) {
   const queryParams = [];
@@ -40,16 +41,16 @@ function createSearchParamsHelper(filterParams) {
 
 function ShoppingListing() {
   const dispatch = useDispatch();
-  const { productList,productDetails } = useSelector((state) => state.shopProduct);
-  const {user} = useSelector(state=>state.auth)
+  const { productList, productDetails } = useSelector(
+    (state) => state.shopProduct,
+  );
+  const { user } = useSelector((state) => state.auth);
   const [filters, setFilters] = useState({});
   const [sort, setSort] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
-  const [openDetailsDialog,setOpenDetailsDialog] = useState(false)
-  
+  const [openDetailsDialog, setOpenDetailsDialog] = useState(false);
 
-const categorySearchParams = searchParams.get("category");
-
+  const categorySearchParams = searchParams.get("category");
 
   function handleSort(value) {
     setSort(value);
@@ -71,30 +72,30 @@ const categorySearchParams = searchParams.get("category");
     sessionStorage.setItem("filters", JSON.stringify(cpyFilters));
   }
 
-  function handleGetProductDetails (getCurrentProductId){
-   console.log(getCurrentProductId)
-   dispatch(fetchProductDetails(getCurrentProductId))
+  function handleGetProductDetails(getCurrentProductId) {
+    console.log(getCurrentProductId);
+    dispatch(fetchProductDetails(getCurrentProductId));
   }
-async function handleAddToCart(getCurrentProdcutId) {
-  try {
-    await dispatch(
-      addToCart({
-        productId: getCurrentProdcutId,
-        quantity: 1,
-      }),
-    ).unwrap();
+  async function handleAddToCart(getCurrentProdcutId) {
+    try {
+      await dispatch(
+        addToCart({
+          productId: getCurrentProdcutId,
+          quantity: 1,
+        }),
+      ).unwrap();
 
-    dispatch(fetchCartItems(user?.id));
+      dispatch(fetchCartItems(user?.id));
 
-    toast.add({
-      title: "Product is added to cart",
-    });
-  } catch (error) {
-    toast.add({
-      title: error || "Failed to add product to cart",
-    });
+      toast.add({
+        title: "Product is added to cart",
+      });
+    } catch (error) {
+      toast.add({
+        title: error || "Failed to add product to cart",
+      });
+    }
   }
-}
 
   useEffect(() => {
     setSort("price-lowtohigh");
@@ -107,72 +108,120 @@ async function handleAddToCart(getCurrentProdcutId) {
     }
   }, [filters]);
   useEffect(() => {
-    if (filters !== null && sort !== null) 
-      dispatch(fetchAllFilteredProducts({ filterParams: filters, sortParams: sort }));
+    if (filters !== null && sort !== null)
+      dispatch(
+        fetchAllFilteredProducts({ filterParams: filters, sortParams: sort }),
+      );
   }, [dispatch, sort, filters]);
 
-
-useEffect(()=>{
-if(productDetails !== null ) setOpenDetailsDialog(true)
-},[productDetails])
-
-
-
-
-
+  useEffect(() => {
+    if (productDetails !== null) setOpenDetailsDialog(true);
+  }, [productDetails]);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-6 p-4 md:p-6">
-      <ProductFilter filters={filters} handleFilter={handleFilter} />
-      <div className="bg-background w-full rounded-lg shadow-md">
-        <div className="p-4 border-b flex items-center justify-between">
-          <h2 className="text-lg font-extrabold">All Products</h2>
-          <div className="flex items-center gap-3">
-            <span className="text-sm">{productList?.length} Products</span>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center gap-1"
+    <div className="min-h-screen bg-slate-50/70">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-6 px-3 py-6 sm:px-5 md:px-6 lg:grid-cols-[240px_1fr] lg:gap-8 lg:py-8">
+        {/* Product Filter */}
+        <aside className="h-fit w-full">
+          <ProductFilter filters={filters} handleFilter={handleFilter} />
+        </aside>
+
+        {/* Product Listing */}
+        <main className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          {/* Header */}
+          <div className="flex flex-col gap-4 border-b border-slate-100 bg-white px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div>
+              <h2 className="text-xl font-extrabold tracking-tight text-slate-800 sm:text-2xl">
+                All Products
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Discover products you'll love
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 sm:justify-end">
+              {/* Product Count */}
+              <div className="rounded-xl bg-blue-50 px-3 py-2">
+                <span className="text-sm font-bold text-blue-700">
+                  {productList?.length || 0} Products
+                </span>
+              </div>
+
+              {/* Sort Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="default"
+                    className="h-10 gap-2 rounded-xl border-slate-200 bg-white px-4 font-semibold text-slate-700 shadow-sm transition-all hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                  >
+                    <ArrowUpDownIcon className="h-4 w-4" />
+                    <span>Sort by</span>
+                  </Button>
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent
+                  align="end"
+                  className="w-[220px] rounded-xl border-slate-200 p-2 shadow-xl"
                 >
-                  <ArrowUpDownIcon className="h-4 w-4" />
-                  <span>Sort by</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-[200px]">
-                <DropdownMenuRadioGroup value={sort} onValueChange={handleSort}>
-                  {sortOptions.map((sortItem) => (
-                    <DropdownMenuRadioItem
-                      value={sortItem.id}
-                      key={sortItem.id}
-                    >
-                      {sortItem.label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  <DropdownMenuRadioGroup
+                    value={sort}
+                    onValueChange={handleSort}
+                  >
+                    {sortOptions.map((sortItem) => (
+                      <DropdownMenuRadioItem
+                        value={sortItem.id}
+                        key={sortItem.id}
+                        className="cursor-pointer rounded-lg py-2.5 text-sm font-medium focus:bg-blue-50 focus:text-blue-700"
+                      >
+                        {sortItem.label}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-4">
-          {productList && productList.length > 0
-            ? productList.map((productItem) => (
-                <ShoppingProductTile
-                  key={productItem._id}
-                  handleGetProductDetails={handleGetProductDetails}
-                  product={productItem}
-                  handleAddToCart={handleAddToCart}
-                />
-              ))
-            : null}
-        </div>
+
+          {/* Product Grid */}
+          <div className="bg-slate-50/40 p-3 sm:p-5 lg:p-6">
+            {productList && productList.length > 0 ? (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+                {productList.map((productItem) => (
+                  <ShoppingProductTile
+                    key={productItem._id}
+                    handleGetProductDetails={handleGetProductDetails}
+                    product={productItem}
+                    handleAddToCart={handleAddToCart}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="flex min-h-[350px] flex-col items-center justify-center px-4 text-center">
+                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50">
+                  <Search className="h-8 w-8 text-blue-500" />
+                </div>
+
+                <h3 className="text-lg font-bold text-slate-800">
+                  No Products Found
+                </h3>
+
+                <p className="mt-2 max-w-sm text-sm text-slate-500">
+                  We couldn't find any products matching your filters. Try
+                  changing your filters or sorting options.
+                </p>
+              </div>
+            )}
+          </div>
+        </main>
+
+        {/* Product Details */}
+        <ProductDetailsDialog
+          open={openDetailsDialog}
+          setOpen={setOpenDetailsDialog}
+          productDetails={productDetails}
+        />
       </div>
-      <ProductDetailsDialog
-        open={openDetailsDialog}
-        setOpen={setOpenDetailsDialog}
-        productDetails={productDetails}
-      />
     </div>
   );
 }

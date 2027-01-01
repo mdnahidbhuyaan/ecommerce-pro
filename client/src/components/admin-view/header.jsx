@@ -11,15 +11,23 @@ function AdminHeader({setOpen}) {
     }
   return (
     <header className="flex items-center justify-between px-4 py-3 bg-background border-b">
-      <Button onClick={()=>setOpen(true)} className="lg:hidden sm:block">
+      <Button onClick={() => setOpen(true)} className="lg:hidden sm:block">
         <AlignJustify />
         <span className="sr-only">Toggle Menu</span>
       </Button>
       <div className="flex flex-1 justify-end">
-        <Button onClick={handleLogout} className="inline-flex gap-2 items-center rounded-md px-4 py-5 text-sm font-medium shadow">
-          <LogOut />
+  
+        <Button
+          onClick={handleLogout}
+          className="group inline-flex h-12 items-center gap-2 rounded-sm !bg-gradient-to-r !from-blue-600 !to-indigo-600 px-6 text-sm font-bold !text-white shadow-lg shadow-blue-600/30 transition-all duration-300 hover:-translate-y-0.5 hover:!from-blue-700 hover:!to-indigo-700 hover:shadow-xl active:translate-y-0"
+        >
+          <LogOut
+            size={19}
+            className="transition-transform duration-300 group-hover:-translate-x-1"
+          />
           Logout
         </Button>
+   
       </div>
     </header>
   );

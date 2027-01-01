@@ -65,30 +65,38 @@ const AiChat = () => {
   };
 
   // Select Conversation
-  const selectConversation = async (conversationId) => {
-    try {
-      setIsLoadingHistory(true);
-      setActiveConversationId(conversationId);
-      setMessages([]);
+const selectConversation = async (conversationId) => {
+  try {
+    setIsLoadingHistory(true);
+    setActiveConversationId(conversationId);
+    setMessages([]);
 
-      const response = await api.get(
-        `/shop/ai-conversation/${conversationId}/messages`,
-        console.log("Message History Response:", response.data)
-      );
+    // console.log("Selected Conversation ID:", conversationId);
 
-      const loadedMessages = (response.data.messages || []).map((item) => ({
-        role: item.role,
-        content: item.content,
-        products: item.products || [],
-      }));
+    const response = await api.get(
+      `/shop/ai-conversation/${conversationId}/messages`,
+    );
 
-      setMessages(loadedMessages);
-    } catch (error) {
-      console.error("Load Conversation Messages Error:", error);
-    } finally {
-      setIsLoadingHistory(false);
-    }
-  };
+    // console.log("Message History Response:", response.data);
+
+    const loadedMessages = (response.data.messages || []).map((item) => ({
+      role: item.role,
+      content: item.content,
+      products: item.products || [],
+    }));
+
+    // console.log("Loaded Messages:", loadedMessages);
+
+    setMessages(loadedMessages);
+  } catch (error) {
+    console.error(
+      "Load Conversation Messages Error:",
+      error.response?.data || error.message,
+    );
+  } finally {
+    setIsLoadingHistory(false);
+  }
+};
 
   // Send Message
   const handleSendMessage = async (e) => {

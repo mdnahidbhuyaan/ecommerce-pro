@@ -168,218 +168,218 @@ function ShoppingHome() {
     setCurrentSlide((prevSlide) => (prevSlide + 1) % slides.length);
   }
 
-  return (
-    <div className="flex min-h-screen flex-col">
-      {/* ================= BANNER SECTION ================= */}
+return (
+  <div className="flex min-h-screen flex-col bg-white">
+    {/* ================= BANNER SECTION ================= */}
 
-      <section className="relative h-[500px] w-full overflow-hidden rounded-2xl border border-violet-100 shadow-xl shadow-violet-200/50 sm:h-[550px] lg:h-[650px]">
-        {/* FEATURE IMAGES */}
-        <div className="absolute inset-0">
-          {slides.length > 0 ? (
-            slides.map((slide, index) => (
-              <img
-                src={slide}
-                key={featureImageList[index]._id}
-                alt={`Banner ${index + 1}`}
-                className={`absolute inset-0 h-full w-full object-cover object-[center_30%] transition-opacity duration-1000 ${
-                  index === currentSlide ? "opacity-100" : "opacity-0"
-                }`}
+    <section className="relative mx-3 mt-3 h-[300px] overflow-hidden rounded-2xl border border-violet-100 shadow-lg shadow-violet-200/30 sm:mx-5 sm:mt-4 sm:h-[420px] md:h-[500px] lg:mx-8 lg:mt-5 lg:h-[600px] lg:rounded-3xl">
+      <div className="absolute inset-0">
+        {slides.length > 0 ? (
+          slides.map((slide, index) => (
+            <img
+              src={slide}
+              key={featureImageList[index]._id}
+              alt={`Banner ${index + 1}`}
+              className={`absolute inset-0 h-full w-full object-cover object-[center_30%] transition-opacity duration-1000 ${
+                index === currentSlide ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ))
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-gray-100">
+            <p className="text-sm text-gray-500 sm:text-base">
+              {isLoading ? "Loading banners..." : "No feature images available"}
+            </p>
+          </div>
+        )}
+      </div>
+
+      {slides.length > 0 && (
+        <div className="absolute inset-0 bg-gradient-to-r from-black/35 via-black/10 to-transparent" />
+      )}
+
+      {/* LEFT NAVIGATION */}
+      {slides.length > 1 && (
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={handlePreviousSlide}
+          className="absolute left-2 top-1/2 z-10 h-9 w-9 -translate-y-1/2 rounded-full border-white/40 bg-white/20 text-white shadow-lg backdrop-blur-md transition-all hover:scale-110 hover:bg-white hover:text-black sm:left-5 sm:h-11 sm:w-11"
+        >
+          <ChevronLeftIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+        </Button>
+      )}
+
+      {/* RIGHT NAVIGATION */}
+      {slides.length > 1 && (
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={handleNextSlide}
+          className="absolute right-2 top-1/2 z-10 h-9 w-9 -translate-y-1/2 rounded-full border-white/40 bg-white/20 text-white shadow-lg backdrop-blur-md transition-all hover:scale-110 hover:bg-white hover:text-black sm:right-5 sm:h-11 sm:w-11"
+        >
+          <ChevronRightIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+        </Button>
+      )}
+
+      {/* SLIDE INDICATORS */}
+      {slides.length > 1 && (
+        <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-2 sm:bottom-6">
+          {slides.map((_, index) => (
+            <button
+              key={featureImageList[index]._id}
+              onClick={() => setCurrentSlide(index)}
+              aria-label={`Go to banner ${index + 1}`}
+              className={`h-2 rounded-full transition-all duration-300 ${
+                currentSlide === index
+                  ? "w-8 bg-white sm:w-10"
+                  : "w-2 bg-white/60 hover:bg-white"
+              }`}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+
+    {/* ================= CATEGORY SECTION ================= */}
+
+    <section className="bg-gradient-to-b from-gray-50 to-white px-3 py-10 sm:px-5 sm:py-14 lg:px-8 lg:py-16">
+      <div className="container mx-auto">
+        <div className="mb-8 text-center sm:mb-11">
+          <span className="text-xs font-bold uppercase tracking-[0.18em] text-violet-600 sm:text-sm sm:tracking-[0.2em]">
+            Explore Our Collection
+          </span>
+
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:mt-3 sm:text-3xl md:text-4xl">
+            Shop by Category
+          </h2>
+
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500 sm:mt-3 sm:text-base">
+            Discover our wide range of products and find your perfect style.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
+          {categoriesWithIcon.map((categoryItem) => (
+            <Card
+              key={categoryItem.id}
+              onClick={() =>
+                handleNavigateToListingPage(categoryItem, "category")
+              }
+              className="group cursor-pointer rounded-xl border border-violet-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-lg hover:shadow-violet-100 sm:rounded-2xl"
+            >
+              <CardContent className="flex min-h-[125px] flex-col items-center justify-center p-3 sm:min-h-[165px] sm:p-5">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-violet-100 to-blue-100 transition-all duration-300 group-hover:scale-110 group-hover:from-violet-600 group-hover:to-blue-600 sm:mb-4 sm:h-16 sm:w-16 sm:rounded-2xl">
+                  <categoryItem.icon className="h-6 w-6 text-violet-700 transition-colors duration-300 group-hover:text-white sm:h-8 sm:w-8" />
+                </div>
+
+                <span className="text-center text-sm font-bold text-gray-800 transition-colors group-hover:text-violet-700 sm:text-base">
+                  {categoryItem.label}
+                </span>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* ================= BRAND SECTION ================= */}
+
+    <section className="bg-white px-3 py-10 sm:px-5 sm:py-14 lg:px-8 lg:py-16">
+      <div className="container mx-auto">
+        <div className="mb-8 text-center sm:mb-11">
+          <span className="text-xs font-bold uppercase tracking-[0.18em] text-violet-600 sm:text-sm sm:tracking-[0.2em]">
+            Top Brands
+          </span>
+
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:mt-3 sm:text-3xl md:text-4xl">
+            Shop by Brand
+          </h2>
+
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500 sm:mt-3 sm:text-base">
+            Explore your favorite brands and discover quality products from the
+            names you love.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-6">
+          {brandsWithIcon.map((brandItem) => (
+            <Card
+              key={brandItem.id}
+              onClick={() => handleNavigateToListingPage(brandItem, "brand")}
+              className="group cursor-pointer overflow-hidden rounded-xl border border-violet-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-lg hover:shadow-violet-100 sm:rounded-2xl sm:hover:-translate-y-2"
+            >
+              <CardContent className="flex min-h-[130px] flex-col items-center justify-center p-3 sm:min-h-[160px] sm:p-5">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-violet-100 to-blue-100 transition-all duration-300 group-hover:scale-110 group-hover:from-violet-600 group-hover:to-blue-600 sm:mb-4 sm:h-16 sm:w-16 sm:rounded-2xl">
+                  <brandItem.icon className="h-6 w-6 text-violet-700 transition-colors duration-300 group-hover:text-white sm:h-8 sm:w-8" />
+                </div>
+
+                <span className="text-center text-sm font-bold text-gray-800 transition-colors duration-300 group-hover:text-violet-700 sm:text-base">
+                  {brandItem.label}
+                </span>
+
+                <span className="mt-1 hidden text-xs text-gray-400 transition-colors group-hover:text-violet-500 sm:block">
+                  Explore Collection →
+                </span>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* ================= FEATURE PRODUCTS SECTION ================= */}
+
+    <section className="bg-gradient-to-b from-gray-50 to-white px-3 py-10 sm:px-5 sm:py-14 lg:px-8 lg:py-16">
+      <div className="container mx-auto">
+        <div className="mb-7 text-center sm:mb-10">
+          <span className="text-xs font-bold uppercase tracking-[0.18em] text-violet-600 sm:text-sm sm:tracking-[0.2em]">
+            Handpicked For You
+          </span>
+
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-gray-900 sm:mt-3 sm:text-3xl md:text-4xl">
+            Featured Products
+          </h2>
+
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500 sm:mt-3 sm:text-base">
+            Discover our popular products and find something you love.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+          {productList && productList.length > 0 ? (
+            productList.map((productItem) => (
+              <ShoppingProductTile
+                key={productItem._id}
+                product={productItem}
+                handleGetProductDetails={handleGetProductDetails}
+                handleAddToCart={handleAddToCart}
               />
             ))
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gray-200">
-              <p className="text-gray-500">
-                {isLoading
-                  ? "Loading banners..."
-                  : "No feature images available"}
+            <div className="col-span-full rounded-2xl border border-dashed border-gray-300 bg-white py-12 text-center">
+              <p className="text-sm font-medium text-gray-500 sm:text-base">
+                No products available.
               </p>
             </div>
           )}
         </div>
+      </div>
+    </section>
 
-        {/* GRADIENT OVERLAY */}
-        {slides.length > 0 && (
-          <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-black/10 to-transparent" />
-        )}
+    {/* ================= PRODUCT DETAILS DIALOG ================= */}
 
-        {/* LEFT NAVIGATION */}
-        {slides.length > 1 && (
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={handlePreviousSlide}
-            className="absolute left-4 top-1/2 z-10 h-11 w-11 -translate-y-1/2 rounded-full border-white/40 bg-white/20 text-white shadow-lg backdrop-blur-md transition-all hover:scale-110 hover:bg-white hover:text-black sm:left-7"
-          >
-            <ChevronLeftIcon className="h-5 w-5" />
-          </Button>
-        )}
-
-        {/* RIGHT NAVIGATION */}
-        {slides.length > 1 && (
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={handleNextSlide}
-            className="absolute right-4 top-1/2 z-10 h-11 w-11 -translate-y-1/2 rounded-full border-white/40 bg-white/20 text-white shadow-lg backdrop-blur-md transition-all hover:scale-110 hover:bg-white hover:text-black sm:right-7"
-          >
-            <ChevronRightIcon className="h-5 w-5" />
-          </Button>
-        )}
-
-        {/* SLIDE INDICATORS */}
-        {slides.length > 1 && (
-          <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 gap-2">
-            {slides.map((_, index) => (
-              <button
-                key={featureImageList[index]._id}
-                onClick={() => setCurrentSlide(index)}
-                aria-label={`Go to banner ${index + 1}`}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  currentSlide === index
-                    ? "w-9 bg-white"
-                    : "w-2 bg-white/50 hover:bg-white"
-                }`}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* ================= CATEGORY SECTION ================= */}
-
-      <section className="bg-gradient-to-b from-gray-50 to-white pb-10 pt-12 md:pb-12 md:pt-14">
-        <div className="container mx-auto px-4">
-          {/* SECTION HEADING */}
-          <div className="mb-12 text-center">
-            <span className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
-              Explore Our Collection
-            </span>
-
-            <h2 className="mt-3 text-3xl font-bold text-gray-900 md:text-4xl">
-              Shop by Category
-            </h2>
-
-            <p className="mx-auto mt-3 max-w-md text-gray-500">
-              Discover our wide range of products and find your perfect style.
-            </p>
-          </div>
-
-          {/* CATEGORY CARDS */}
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-5">
-            {categoriesWithIcon.map((categoryItem) => (
-              <Card
-                key={categoryItem.id}
-                onClick={() =>
-                  handleNavigateToListingPage(categoryItem, "category")
-                }
-                className="group cursor-pointer rounded-2xl border border-violet-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-lg hover:shadow-violet-100"
-              >
-                <CardContent className="flex min-h-[160px] flex-col items-center justify-center p-5">
-                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-100 to-blue-100 transition-all duration-300 group-hover:scale-110 group-hover:from-violet-600 group-hover:to-blue-600">
-                    <categoryItem.icon className="h-8 w-8 text-violet-700 transition-colors duration-300 group-hover:text-white" />
-                  </div>
-
-                  <span className="text-center font-semibold text-gray-800 transition-colors group-hover:text-violet-700">
-                    {categoryItem.label}
-                  </span>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ================= BRAND SECTION ================= */}
-
-      <section className="bg-gradient-to-b from-white to-gray-50 pb-16 pt-10 md:pb-20 md:pt-12">
-        <div className="container mx-auto px-4">
-          {/* SECTION HEADING */}
-          <div className="mb-12 text-center">
-            <span className="text-sm font-semibold uppercase tracking-[0.2em] text-violet-600">
-              Top Brands
-            </span>
-
-            <h2 className="mt-3 text-3xl font-bold text-gray-900 md:text-4xl">
-              Shop by Brand
-            </h2>
-
-            <p className="mx-auto mt-3 max-w-md text-gray-500">
-              Explore your favorite brands and discover quality products from
-              the names you love.
-            </p>
-          </div>
-
-          {/* BRAND CARDS */}
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
-            {brandsWithIcon.map((brandItem) => (
-              <Card
-                key={brandItem.id}
-                onClick={() => handleNavigateToListingPage(brandItem, "brand")}
-                className="group cursor-pointer overflow-hidden rounded-2xl border border-violet-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-100"
-              >
-                <CardContent className="flex min-h-[150px] flex-col items-center justify-center p-5">
-                  {/* BRAND ICON */}
-                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-100 to-blue-100 transition-all duration-300 group-hover:scale-110 group-hover:from-violet-600 group-hover:to-blue-600">
-                    <brandItem.icon className="h-8 w-8 text-violet-700 transition-colors duration-300 group-hover:text-white" />
-                  </div>
-
-                  {/* BRAND NAME */}
-                  <span className="text-center font-bold text-gray-800 transition-colors duration-300 group-hover:text-violet-700">
-                    {brandItem.label}
-                  </span>
-
-                  <span className="mt-1 text-xs text-gray-400 transition-colors group-hover:text-violet-500">
-                    Explore Collection →
-                  </span>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ================= FEATURE PRODUCTS SECTION ================= */}
-
-      <section className="bg-gray-50 py-12">
-        <div className="container mx-auto px-4">
-          {/* SECTION HEADING */}
-          <h2 className="mb-8 text-center text-3xl font-bold">
-            Feature Products
-          </h2>
-
-          {/* PRODUCT GRID */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {productList && productList.length > 0 ? (
-              productList.map((productItem) => (
-                <ShoppingProductTile
-                  key={productItem._id}
-                  product={productItem}
-                  handleGetProductDetails={handleGetProductDetails}
-                  handleAddToCart={handleAddToCart}
-                />
-              ))
-            ) : (
-              <p className="col-span-full py-8 text-center text-gray-500">
-                No products available.
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* ================= PRODUCT DETAILS DIALOG ================= */}
-
-      <ProductDetailsDialog
-        open={openDetailsDialog}
-        setOpen={(open) => {
-          if (!open) {
-            dispatch(setProductDetails(null));
-          }
-        }}
-        productDetails={productDetails}
-      />
-    </div>
-  );
+    <ProductDetailsDialog
+      open={openDetailsDialog}
+      setOpen={(open) => {
+        if (!open) {
+          dispatch(setProductDetails(null));
+        }
+      }}
+      productDetails={productDetails}
+    />
+  </div>
+);
 }
 
 export default ShoppingHome;
