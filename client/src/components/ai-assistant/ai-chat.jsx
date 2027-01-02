@@ -14,31 +14,42 @@ const AiChat = () => {
 
   const initialized = useRef(false);
 
+  // Auto Scroll Reference
+  const messagesEndRef = useRef(null);
+
+  // Auto Scroll Effect
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "end",
+    });
+  }, [messages, isLoading]);
+
   // Initialize conversations
   useEffect(() => {
     if (initialized.current) return;
 
     initialized.current = true;
 
-  const initializeChat = async () => {
-    try {
-      const response = await api.get("/shop/ai-conversation/list");
+    const initializeChat = async () => {
+      try {
+        const response = await api.get("/shop/ai-conversation/list");
 
-      const conversationList = response.data.conversations || [];
+        const conversationList = response.data.conversations || [];
 
-      setConversations(conversationList);
+        setConversations(conversationList);
 
-      if (conversationList.length > 0) {
-        await selectConversation(conversationList[0]._id);
-      } else {
-        await createNewChat();
+        if (conversationList.length > 0) {
+          await selectConversation(conversationList[0]._id);
+        } else {
+          await createNewChat();
+        }
+      } catch (error) {
+        console.error("Load Conversations Error:", error);
+      } finally {
+        setIsLoadingHistory(false);
       }
-    } catch (error) {
-      console.error("Load Conversations Error:", error);
-    } finally {
-      setIsLoadingHistory(false);
-    }
-  };
+    };
 
     initializeChat();
   }, []);
@@ -65,38 +76,32 @@ const AiChat = () => {
   };
 
   // Select Conversation
-const selectConversation = async (conversationId) => {
-  try {
-    setIsLoadingHistory(true);
-    setActiveConversationId(conversationId);
-    setMessages([]);
+  const selectConversation = async (conversationId) => {
+    try {
+      setIsLoadingHistory(true);
+      setActiveConversationId(conversationId);
+      setMessages([]);
 
-    // console.log("Selected Conversation ID:", conversationId);
+      const response = await api.get(
+        `/shop/ai-conversation/${conversationId}/messages`,
+      );
 
-    const response = await api.get(
-      `/shop/ai-conversation/${conversationId}/messages`,
-    );
+      const loadedMessages = (response.data.messages || []).map((item) => ({
+        role: item.role,
+        content: item.content,
+        products: item.products || [],
+      }));
 
-    // console.log("Message History Response:", response.data);
-
-    const loadedMessages = (response.data.messages || []).map((item) => ({
-      role: item.role,
-      content: item.content,
-      products: item.products || [],
-    }));
-
-    // console.log("Loaded Messages:", loadedMessages);
-
-    setMessages(loadedMessages);
-  } catch (error) {
-    console.error(
-      "Load Conversation Messages Error:",
-      error.response?.data || error.message,
-    );
-  } finally {
-    setIsLoadingHistory(false);
-  }
-};
+      setMessages(loadedMessages);
+    } catch (error) {
+      console.error(
+        "Load Conversation Messages Error:",
+        error.response?.data || error.message,
+      );
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  };
 
   // Send Message
   const handleSendMessage = async (e) => {
@@ -417,6 +422,9 @@ const selectConversation = async (conversationId) => {
                 </div>
               </div>
             )}
+
+            {/* Auto Scroll Target */}
+            <div ref={messagesEndRef} />
           </div>
 
           {/* Input Area */}

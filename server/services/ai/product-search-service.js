@@ -1,11 +1,75 @@
 const Product = require("../../models/product");
 
-// Escape special Regex characters
+// Step 1: Escape special Regex characters
 const escapeRegex = (value) => {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 };
 
-// Effective product price expression
+// Step 2: Remove unnecessary search words
+const stopWords = new Set([
+  "product",
+  "products",
+  "show",
+  "give",
+  "me",
+  "find",
+  "search",
+  "get",
+  "please",
+  "want",
+  "need",
+  "some",
+  "the",
+  "a",
+  "an",
+  "for",
+  "brand",
+  "of",
+  "with",
+  "and",
+  "or",
+  "in",
+  "on",
+]);
+
+// Step 3: Normalize keyword into searchable terms
+const normalizeKeywords = (keyword) => {
+  if (!keyword || typeof keyword !== "string") {
+    return [];
+  }
+
+  return [
+    ...new Set(
+      keyword
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .map((word) => word.replace(/^[^\w]+|[^\w]+$/g, ""))
+        .filter((word) => word.length > 0 && !stopWords.has(word)),
+    ),
+  ];
+};
+
+// Step 4: Create accurate whole-word Regex
+const createSearchRegex = (term) => {
+  const safeTerm = escapeRegex(term);
+
+  // men matches men, men's and mens
+  // but does not match women
+  if (term === "men") {
+    return `(^|[^a-zA-Z0-9])men(?:'s|s)?([^a-zA-Z0-9]|$)`;
+  }
+
+  // women matches women, women's and womens
+  if (term === "women") {
+    return `(^|[^a-zA-Z0-9])women(?:'s|s)?([^a-zA-Z0-9]|$)`;
+  }
+
+  // Other keywords must match complete words
+  return `(^|[^a-zA-Z0-9])${safeTerm}([^a-zA-Z0-9]|$)`;
+};
+
+// Step 5: Effective product price expression
 const effectivePriceExpression = {
   $cond: [
     {
@@ -16,6 +80,7 @@ const effectivePriceExpression = {
   ],
 };
 
+// Step 6: Main product search function
 const searchProducts = async ({
   brand,
   keyword,
@@ -26,7 +91,7 @@ const searchProducts = async ({
   limit = 10,
 } = {}) => {
   try {
-    // Step 1: Validate input types
+    // Step 6.1: Validate input types
     if (
       (brand !== undefined && brand !== null && typeof brand !== "string") ||
       (keyword !== undefined &&
@@ -44,11 +109,26 @@ const searchProducts = async ({
       throw new Error("Invalid product search filters.");
     }
 
-    // Step 2: Sanitize search input
+    // Step 6.2: Validate price range
+    if (
+      minPrice !== undefined &&
+      minPrice !== null &&
+      maxPrice !== undefined &&
+      maxPrice !== null &&
+      (minPrice > maxPrice ||
+        (minPrice === maxPrice && (minPriceExclusive || maxPriceExclusive)))
+    ) {
+      throw new Error("Invalid product price range.");
+    }
+
+    // Step 6.3: Sanitize search input
     const safeBrand = brand?.trim().slice(0, 80);
     const safeKeyword = keyword?.trim().slice(0, 100);
 
-    // Step 3: Build MongoDB query
+    // Step 6.4: Normalize keyword
+    const keywordTerms = normalizeKeywords(safeKeyword);
+
+    // Step 6.5: Build MongoDB query
     const query = {
       totalStock: { $gt: 0 },
     };
@@ -62,32 +142,36 @@ const searchProducts = async ({
     }
 
     // Keyword filter
-    if (safeKeyword) {
-      const escapedKeyword = escapeRegex(safeKeyword);
+    if (keywordTerms.length > 0) {
+      query.$and = keywordTerms.map((term) => {
+        const searchRegex = createSearchRegex(term);
 
-      query.$or = [
-        {
-          title: {
-            $regex: escapedKeyword,
-            $options: "i",
-          },
-        },
-        {
-          category: {
-            $regex: escapedKeyword,
-            $options: "i",
-          },
-        },
-        {
-          description: {
-            $regex: escapedKeyword,
-            $options: "i",
-          },
-        },
-      ];
+        return {
+          $or: [
+            {
+              title: {
+                $regex: searchRegex,
+                $options: "i",
+              },
+            },
+            {
+              category: {
+                $regex: searchRegex,
+                $options: "i",
+              },
+            },
+            {
+              description: {
+                $regex: searchRegex,
+                $options: "i",
+              },
+            },
+          ],
+        };
+      });
     }
 
-    // Step 4: Effective price filtering
+    // Step 6.6: Effective price filtering
     const priceConditions = [];
 
     if (minPrice !== undefined && minPrice !== null) {
@@ -114,12 +198,17 @@ const searchProducts = async ({
       };
     }
 
-    // Step 5: Validate result limit
+    // Step 6.7: Validate result limit
     const safeLimit = Number.isInteger(limit)
       ? Math.min(Math.max(limit, 1), 10)
       : 10;
 
-    // Step 6: Retrieve actual products from MongoDB
+    // Step 6.8: Log search information
+    console.log("ARORA Search Brand:", safeBrand);
+    console.log("ARORA Search Keywords:", keywordTerms);
+    console.log("MongoDB Search Query:", JSON.stringify(query, null, 2));
+
+    // Step 6.9: Retrieve actual products from MongoDB
     const products = await Product.find(query)
       .select(
         "title image description brand category price salePrice totalStock averageReview",
@@ -127,13 +216,16 @@ const searchProducts = async ({
       .limit(safeLimit)
       .lean();
 
-    // Step 7: Return search results
+    // Step 6.10: Log search results
+    console.log("ARORA Products Found:", products.length);
+
+    // Step 6.11: Return search results
     return {
       success: true,
       products,
     };
   } catch (error) {
-    console.error("Product Search Error:", error);
+    console.error("ARORA Product Search Error:", error);
 
     return {
       success: false,
@@ -143,4 +235,5 @@ const searchProducts = async ({
   }
 };
 
+// Step 7: Export search function
 module.exports = { searchProducts };
